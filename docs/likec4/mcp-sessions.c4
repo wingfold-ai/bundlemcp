@@ -16,8 +16,8 @@ model {
       color outside
     }
   }
-  sessServer = external 'Server program' {
-    description 'One running copy'
+  sessServer = external 'Server instance' {
+    description 'One running process'
     style {
       color outside
     }
@@ -29,7 +29,7 @@ model {
       }
     }
     sessMemory = external 'Session memory' {
-      description 'Cleared when the program stops'
+      description 'Cleared when the process stops'
       style {
         shape storage
         color outside
@@ -42,22 +42,53 @@ model {
       color outside
     }
   }
-  sessLegacyClient = external 'Session-based client' {
-    description 'Opens with initialize'
+  sessLegacyClient = external 'Handshake client' {
+    description 'Speaks 2025-11-25'
     style {
       color outside
     }
   }
-  sessGatewayStore = external 'Session storage' {
+  sessGatewayStore = external 'Shared store' {
     description 'Survives a gateway restart'
     style {
       shape storage
       color brandDeep
     }
   }
-  sessStatelessServer = external 'Sessionless server' {
+  sessStatelessServer = external 'Stateless server' {
     description 'Speaks 2026-07-28 only'
     style {
+      color outside
+    }
+  }
+  sessIgnoring = external 'MCP client' {
+    description 'Ignores the 404'
+    style {
+      color outside
+    }
+  }
+  sessBalancer = external 'Load balancer' {
+    description 'Spreads requests'
+    style {
+      color outside
+    }
+  }
+  sessInstanceA = external 'Server instance A' {
+    description 'Issued session 7f3a'
+    style {
+      color outside
+    }
+  }
+  sessInstanceB = external 'Server instance B' {
+    description 'Never saw 7f3a'
+    style {
+      color outside
+    }
+  }
+  sessSharedStore = external 'Shared store' {
+    description 'Holds every session'
+    style {
+      shape storage
       color outside
     }
   }
@@ -67,22 +98,24 @@ views {
   // A flow into a frame: the memory sits inside the program, which is the
   // whole point of the next section
   dynamic view sessionCheckIn {
-    title 'A session lives inside the server program'
+    title 'A session lives inside the server instance'
     description 'Initialize once, then send the session ID; the server looks it up in its own memory'
 
+    sessClient -> sessServer.sessHandler 'initialize'
+    sessServer.sessHandler -> sessServer.sessMemory 'store session 7f3a'
     sessClient -> sessServer.sessHandler 'tools/call, ID 7f3a'
-    sessServer.sessHandler -> sessServer.sessMemory 'store, look up 7f3a'
+    sessServer.sessHandler -> sessServer.sessMemory 'look up 7f3a'
 
     include
       sessClient with {
-        description 'Got session ID 7f3a from initialize'
+        description 'Assistant, editor or agent'
       },
       sessServer, sessServer.sessHandler, sessServer.sessMemory
     style * {
       size sm
       textSize xl
     }
-    autoLayout TopBottom 110 60
+    autoLayout TopBottom 120 220
   }
 
   // The one sequence chart: the order of the messages is what matters here
@@ -113,7 +146,7 @@ views {
 
   // bundlemcp in brand colour between the two eras
   dynamic view sessionTranslation {
-    title 'bundlemcp between the revisions'
+    title 'bundlemcp between the versions'
     description 'The gateway keeps the session a client needs, so the server behind it can drop sessions'
 
     sessLegacyClient -> bundlemcp.gateway 'Mcp-Session-Id: 7f3a' {
@@ -132,7 +165,7 @@ views {
       bundlemcp.gateway with {
         title 'bundlemcp'
         technology 'MCP gateway'
-        description 'Translates between revisions'
+        description 'Translates between versions'
       },
       sessGatewayStore,
       sessStatelessServer
@@ -141,5 +174,89 @@ views {
       textSize xl
     }
     autoLayout TopBottom 90 80
+  }
+
+  // The failure the post is about: the same restart, a client that ignores the 404
+  dynamic view sessionLostIgnored {
+    title 'After a restart: a client that ignores the 404'
+    description 'The client keeps sending the forgotten ID; every call fails until the client restarts'
+    variant sequence
+
+    sessIgnoring -> sessUpstream 'tools/call, Mcp-Session-Id: 7f3a'
+    sessIgnoring <- sessUpstream '404: unknown session' {
+      line solid
+    }
+    sessIgnoring -> sessUpstream 'tools/call, Mcp-Session-Id: 7f3a'
+    sessIgnoring <- sessUpstream '404: unknown session' {
+      line solid
+    }
+
+    include sessIgnoring, sessUpstream with {
+      description 'Has forgotten 7f3a'
+    }
+  }
+
+  // Scaling out, three ways: pin the session, share it, or have none
+  dynamic view scaleSticky {
+    title 'Sticky routing'
+    description 'The load balancer sends every request of session 7f3a to the instance that issued it'
+
+    sessClient -> sessBalancer 'session 7f3a'
+    sessBalancer -> sessInstanceA 'always A for 7f3a'
+    sessBalancer -> sessInstanceB 'other sessions' {
+      line dotted
+    }
+
+    include sessClient, sessBalancer, sessInstanceA, sessInstanceB
+    style * {
+      size sm
+      textSize xl
+    }
+    autoLayout TopBottom 80 200
+  }
+
+  dynamic view scaleShared {
+    title 'A shared store'
+    description 'Any instance can serve the request, because every instance can look the session up'
+
+    sessClient -> sessBalancer 'session 7f3a'
+    sessBalancer -> sessInstanceB 'any instance'
+    sessInstanceB -> sessSharedStore 'look up'
+    sessBalancer -> sessInstanceA 'other requests' {
+      line dotted
+    }
+
+    include sessClient, sessBalancer, sessInstanceA with {
+      description 'Serves other requests'
+    }, sessInstanceB with {
+      description 'Looks 7f3a up'
+    }, sessSharedStore
+    style * {
+      size sm
+      textSize xl
+    }
+    autoLayout TopBottom 80 200
+  }
+
+  dynamic view scaleStateless {
+    title 'No session at all'
+    description 'Each request carries what the server needs, so any instance answers it without a lookup'
+
+    sessClient -> sessBalancer 'call + _meta'
+    sessBalancer -> sessInstanceB 'any instance'
+    sessBalancer -> sessInstanceA 'other requests' {
+      line dotted
+    }
+
+    include sessClient, sessBalancer, sessInstanceA with {
+      description 'Serves other requests'
+    }, sessInstanceB with {
+      description 'Needs nothing stored'
+    }
+    style * {
+      size sm
+      textSize xl
+    }
+    autoLayout TopBottom 80 200
   }
 }
