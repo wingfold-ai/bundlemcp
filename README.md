@@ -26,7 +26,7 @@ their own, and you decide which tools each bundle shows and how they are named.
 **[Documentation](https://bundlemcp.dev)** · [Quickstart](#quickstart) · [Roadmap](https://bundlemcp.dev/roadmap)
 
 <p align="center">
-  <img src="docs/public/screenshots/readme/upstream-servers.png" width="720"
+  <img src="docs/readme-screenshots/upstream-servers.png" width="720"
     alt="The admin UI's upstream servers: one without auth, one behind OAuth with an account per user, one with an API key">
 </p>
 
@@ -38,7 +38,7 @@ their own, and you decide which tools each bundle shows and how they are named.
 - **Restart-safe.** Sessions live in Valkey and configuration in Postgres, so any replica serves any session.
 
 <p align="center">
-  <img src="docs/public/screenshots/readme/tool-curation.png" width="720"
+  <img src="docs/readme-screenshots/tool-curation.png" width="720"
     alt="Tool curation in a bundle over two servers: one tool hidden, one renamed, one with a new description">
 </p>
 

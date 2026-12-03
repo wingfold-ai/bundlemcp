@@ -3,11 +3,12 @@ import { STORAGE, adminApi } from "../tests/flows";
 
 // The two screenshots at the top of the repository README: the upstream servers
 // the seed registers, and a bundle's tool curation. Names are stable: the README
-// links them as docs/public/screenshots/readme/<name>.png.
+// links them as docs/readme-screenshots/<name>.png, outside docs/public so the
+// documentation site, which never shows them, does not ship them.
 
 test.use({ storageState: STORAGE });
 
-const OUT = "../../docs/public/screenshots/readme";
+const OUT = "../../docs/readme-screenshots";
 const BUNDLE = "assistant";
 
 interface Tool {
