@@ -27,7 +27,8 @@ export interface Post {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const POST_PAGE = /^blog\/[^/]+\.md$/;
+// a post's LinkedIn draft (<slug>.linkedin.md) sits beside it and is not a post
+const POST_PAGE = /^blog\/(?![^/]+\.linkedin\.md$)[^/]+\.md$/;
 
 /** Whether a page, by its path inside docs/, is a blog post (the index is not one). */
 export function isPostPage(relativePath: string): boolean {
@@ -86,7 +87,7 @@ export function readPost(frontmatter: Record<string, unknown>, url: string, page
 export function draftSources(docsDir: string): string[] {
   const blogDir = join(docsDir, "blog");
   return readdirSync(blogDir)
-    .filter((name) => name.endsWith(".md") && name !== "index.md")
+    .filter((name) => name.endsWith(".md") && name !== "index.md" && !name.endsWith(".linkedin.md"))
     .filter((name) => {
       const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(blogDir, name), "utf8"));
       return frontmatter !== null && /^draft:\s*true\s*$/m.test(frontmatter[1]);
@@ -102,7 +103,8 @@ export function postsLoader({ includeDrafts = false }: { includeDrafts?: boolean
   return createContentLoader("blog/*.md", {
     transform(pages): Post[] {
       return pages
-        .filter((page) => page.url !== "/blog/" && (includeDrafts || !isDraft(page.frontmatter)))
+        .filter((page) => page.url !== "/blog/" && !page.url.endsWith(".linkedin"))
+        .filter((page) => includeDrafts || !isDraft(page.frontmatter))
         .map((page) => readPost(page.frontmatter, page.url, page.url))
         .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
     },

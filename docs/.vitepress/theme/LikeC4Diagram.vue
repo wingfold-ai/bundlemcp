@@ -87,7 +87,8 @@ import { onMounted, onUnmounted, ref } from "vue";
 // Renders one view of the LikeC4 model as the interactive web component that
 // `likec4 codegen webcomponent` writes to public/likec4-views.js during the
 // docs build: pan, zoom, click-through to related views, fullscreen browsing.
-const props = defineProps<{ view: string }>();
+// `caption` says in a sentence what the view shows; it is printed under the diagram.
+const props = defineProps<{ view: string; caption?: string }>();
 const ready = ref(false);
 const host = ref<HTMLElement | null>(null);
 // Follow the theme through the <html> class the appearance toggle writes,
@@ -125,6 +126,7 @@ onUnmounted(() => {
       :color-scheme="dark ? 'dark' : 'light'"
     />
     <div v-else class="placeholder">Loading diagram…</div>
+    <p v-if="props.caption" class="caption">{{ props.caption }}</p>
     <p class="hint">Drag to pan. Click an element to open the fullscreen browser, where you can zoom and navigate between views.</p>
   </div>
 </template>
@@ -149,6 +151,12 @@ onUnmounted(() => {
   color: var(--vp-c-text-3);
   border: 1px dashed var(--vp-c-divider);
   border-radius: 12px;
+}
+.caption {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
 }
 .hint {
   margin: 6px 0 0;

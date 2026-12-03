@@ -79,7 +79,8 @@ export default defineConfigWithTheme<DefaultTheme.Config & { repositoryPublic: b
   description:
     "Self-hostable, open-source MCP gateway: all your MCP servers behind one endpoint, with one login and curated tools, for any MCP client.",
   lang: "en-US",
-  srcExclude: ["arc42/**", "adr/**", "likec4/**", "**/README.md", ...drafts],
+  // a post's LinkedIn draft sits next to it as <slug>.linkedin.md and is never built
+  srcExclude: ["arc42/**", "adr/**", "likec4/**", "**/README.md", "**/*.linkedin.md", ...drafts],
   cleanUrls: true,
   // syntax palette with green-teal tones that sit next to the brand accent
   markdown: {
@@ -108,7 +109,13 @@ export default defineConfigWithTheme<DefaultTheme.Config & { repositoryPublic: b
     // blog pages: no sidebar, outline or prev/next; a post's header reads the
     // normalised date and the author's profile link from its frontmatter
     if (pageData.relativePath.startsWith("blog/")) {
-      Object.assign(pageData.frontmatter, { sidebar: false, aside: false, prev: false, next: false });
+      Object.assign(pageData.frontmatter, {
+        sidebar: false,
+        aside: false,
+        prev: false,
+        next: false,
+        pageClass: "blog-page",
+      });
     }
     if (isPostPage(pageData.relativePath)) {
       const frontmatter = pageData.frontmatter;
