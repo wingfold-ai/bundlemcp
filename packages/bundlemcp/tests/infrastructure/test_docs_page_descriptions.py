@@ -17,7 +17,12 @@ def published_pages() -> list[pathlib.Path]:
     pages = []
     for path in sorted(DOCS.rglob("*.md")):
         relative = path.relative_to(DOCS).as_posix()
-        if relative.startswith(EXCLUDED) or path.name == "README.md":
+        # README files and a post's LinkedIn draft are excluded from the site build
+        if (
+            relative.startswith(EXCLUDED)
+            or path.name == "README.md"
+            or path.name.endswith(".linkedin.md")
+        ):
             continue
         pages.append(path)
     return pages

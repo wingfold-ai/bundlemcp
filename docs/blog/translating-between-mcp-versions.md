@@ -1,6 +1,6 @@
 ---
 title: "Handshake and stateless MCP behind one gateway"
-description: MCP clients and servers now speak handshake and stateless versions of the protocol. A gateway between them mostly rewraps results, except when a server asks the user for input in the middle of a tool call.
+description: AI assistants and tool servers speak handshake and stateless MCP. A gateway mostly rewraps between them, except when a server asks the user for input.
 summary: >-
   A gateway between handshake and stateless MCP mostly rewraps results. Only a stateless client in front of a
   handshake server that asks the user for input forces it to keep a tool call alive across two requests.

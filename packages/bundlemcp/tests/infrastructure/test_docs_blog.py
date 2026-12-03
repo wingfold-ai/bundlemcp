@@ -26,7 +26,12 @@ def frontmatter(path: pathlib.Path) -> dict:
 
 
 def posts() -> list[pathlib.Path]:
-    return sorted(path for path in BLOG.glob("*.md") if path.name != "index.md")
+    # a post's LinkedIn draft (<slug>.linkedin.md) sits beside it and is not a post
+    return sorted(
+        path
+        for path in BLOG.glob("*.md")
+        if path.name != "index.md" and not path.name.endswith(".linkedin.md")
+    )
 
 
 def known_authors() -> set[str]:

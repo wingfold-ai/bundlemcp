@@ -80,7 +80,7 @@ export default defineConfigWithTheme<DefaultTheme.Config & { repositoryPublic: b
     "Self-hostable, open-source MCP gateway: all your MCP servers behind one endpoint, with one login and curated tools, for any MCP client.",
   lang: "en-US",
   // a post's LinkedIn draft sits next to it as <slug>.linkedin.md and is never built
-  srcExclude: ["arc42/**", "adr/**", "likec4/**", "**/README.md", "**/*.linkedin.md", ...drafts],
+  srcExclude: ["arc42/**", "adr/**", "likec4/**", "**/*.linkedin.md", "**/README.md", ...drafts],
   cleanUrls: true,
   // syntax palette with green-teal tones that sit next to the brand accent
   markdown: {
