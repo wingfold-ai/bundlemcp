@@ -87,6 +87,14 @@ links to. A post with a field missing, a date not written `YYYY-MM-DD` or an unk
 RSS feed (`/blog/feed.xml`), the sitemap or `llms.txt`. `npm run dev` still shows it, marked as a draft. Delete the
 line to publish. A draft is public in the repository, so a post goes in as a draft only once it is close to done.
 
+A post is a normal blog post for developers who work with MCP, not an article about bundlemcp. Each topic is
+introduced on a neutral level first: the problem, why it is hard and which approaches are valid. Only after that may a
+section of its own show how bundlemcp solves it, and that section names bundlemcp as one worked example. A post never
+opens with bundlemcp and never explains a general concept, such as what a gateway is, through bundlemcp. Posts do not
+refer to their author ("I", "my gateway") and do not name the libraries or services behind bundlemcp (write "a shared
+store", not the product), unless the post is about that choice. Diagrams use the palette of `likec4/model.c4`: teal for
+bundlemcp, slate for everything else.
+
 Before a post goes in, check that it reads cold: the `progressive-read` workflow
 (`.claude/workflows/progressive-read.js`, run from Claude Code with the post's Markdown as `args.text`) gives every
 paragraph to a fresh agent that has read only the paragraphs before it, and reports where such a reader loses the
