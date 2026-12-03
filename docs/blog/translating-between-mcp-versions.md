@@ -1,40 +1,48 @@
 ---
 title: "Handshake and stateless MCP behind one gateway"
 description: MCP clients and servers now speak handshake and stateless versions of the protocol. A gateway between them mostly rewraps results, except when a server asks the user for input in the middle of a tool call.
+summary: >-
+  A gateway between handshake and stateless MCP mostly rewraps results. Only a stateless client in front of a
+  handshake server that asks the user for input forces it to keep a tool call alive across two requests.
 date: 2026-12-14
 author: Marius Högger
 draft: true
 ---
-
 A user asks their assistant to book a meeting. The calendar tool starts the booking and then needs one more piece of
 information: which calendar should hold the meeting? MCP has a feature for this called elicitation, available since
-version 2025-06-18. During a tool call the server sends the client an elicitation request with a short form. The client
-shows the form to the user and returns the user's reply. A server may only do this with a client that has declared
-support for elicitation, either once at the start of a session or, in the newer versions, in every request. While the
-user picks a calendar, the half-finished booking has to be kept somewhere.
+version [2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18). During a
+tool call the server sends the client an elicitation request with a short form. The client shows the form to the user
+and returns the user's reply. A server may only do this with a client that has declared support for elicitation, either
+once at the start of a session or, in the newer versions, in every request. While the user picks a calendar, the
+half-finished booking has to be kept somewhere.
 
-Where it is kept depends on the MCP version. Versions 2025-03-26, 2025-06-18 and 2025-11-25 open every connection with
-an `initialize` handshake. The server remembers what the handshake agreed as a session, under an ID it sends in the
-`Mcp-Session-Id` header. This post calls them the <Badge type="warning" text="handshake" /> versions. In them the client
-sends the tool call as an HTTP POST. The server can keep the response to that POST open as a stream of server-sent
-events and send its `elicitation/create` request on it. The client posts the user's reply back. The server then finishes
-the call on the same open stream, so the half-finished booking lives inside that open call.
+Where it is kept depends on the MCP version. Versions
+[2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26),
+[2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18) and
+[2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25) open every connection with an `initialize`
+handshake. The server remembers what the handshake agreed as a session, under an ID it sends in the `Mcp-Session-Id`
+header. This post calls them the <Badge type="warning" text="handshake" /> versions. In them the client sends the tool
+call as an HTTP POST. The server can keep the response to that POST open as a stream of server-sent events and send its
+`elicitation/create` request on it. The client posts the user's reply back. The server then finishes the call on the
+same open stream, so the half-finished booking lives inside that open call.
 
-Version 2026-07-28 changed this. [Its changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
-sums the change up as "Make MCP stateless", so this post calls 2026-07-28 and later versions that keep its rules the
-<Badge type="info" text="stateless" /> versions. A stateless server keeps no tool call open while it waits for the user.
-It ends the call at once with an `input_required` result. That result lists the elicitation requests and usually carries
-a `requestState`, an opaque string in which the server records how far the call got. The client shows the form. Then it
-sends the same tool call again with the user's reply and the unchanged `requestState`. This post calls that second
-request the retry. Because the retry carries everything, any process of the server can finish the call.
+Version [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) changed this.
+[Its changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) sums the change up as "Make MCP
+stateless", so this post calls [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) and later versions
+that keep its rules the <Badge type="info" text="stateless" /> versions. A stateless server keeps no tool call open
+while it waits for the user. It ends the call at once with an `input_required` result. That result lists the elicitation
+requests and usually carries a `requestState`, an opaque string in which the server records how far the call got. The
+client shows the form. Then it sends the same tool call again with the user's reply and the unchanged `requestState`.
+This post calls that second request the retry. Because the retry carries everything, any process of the server can
+finish the call.
 
 ## Where the versions meet
 
 Both kinds of versions offer the same tools, prompts and resources through the same methods, such as `tools/list` and
 `tools/call`. [Why MCP dropped sessions](./why-mcp-dropped-sessions) explains why the handshake went away. In practice
 the two meet because client support for the stateless versions is still rolling out, while servers such as GitHub's MCP
-server have
-[spoken 2026-07-28 since July 2026](https://github.blog/changelog/2026-07-23-github-mcp-server-supports-the-next-mcp-specification/).
+server have [spoken [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) since July
+2026](https://github.blog/changelog/2026-07-23-github-mcp-server-supports-the-next-mcp-specification/).
 
 They meet most often in an MCP gateway. Like any gateway it sits in front of other services and handles what they share,
 such as authentication and rate limits. An MCP gateway also bundles: it offers the tools of many MCP servers to a client
@@ -67,14 +75,16 @@ its parameters called `_meta`. A handshake request instead is either an `initial
 request, any instance can make it before it loads anything from the shared store.
 
 Clients that speak both kinds follow a rule from the
-[2026-07-28 transport spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
-They may send their first request in the stateless form. If the server answers with HTTP 400 and a body that is empty or
-holds none of the errors the stateless versions define for themselves, such as `-32022` for an unsupported version, the
-client falls back to `initialize`. A gateway that understands both forms has to refuse only a request in neither form,
-for example one with no protocol version in `_meta` and no session ID. It should refuse it with HTTP 400 and a plain
-error that is not one of those stateless errors, so that a client which spoke both kinds falls back to the handshake. A
-message such as "supported: 2026-07-28, 2025-11-25" tells the operator, the person who runs the gateway, why the request
-was refused when they read the log.
+[[2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) transport
+spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). They may send their
+first request in the stateless form. If the server answers with HTTP 400 and a body that is empty or holds none of the
+errors the stateless versions define for themselves, such as `-32022` for an unsupported version, the client falls back
+to `initialize`. A gateway that understands both forms has to refuse only a request in neither form, for example one
+with no protocol version in `_meta` and no session ID. It should refuse it with HTTP 400 and a plain error that is not
+one of those stateless errors, so that a client which spoke both kinds falls back to the handshake. A message such as
+"supported: [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28),
+[2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)" tells the operator, the person who runs the
+gateway, why the request was refused when they read the log.
 
 ::: info How we do it in bundlemcp
 We pick the path from the `protocolVersion` key in `_meta` alone, before any session is loaded. A request with neither
@@ -156,8 +166,8 @@ holding the call. The final result then goes back on the client's original call,
 
 A <Badge type="warning" text="handshake" /> client in front of a <Badge type="info" text="stateless" /> server needs a
 translation. The server ends the call with `input_required`. The gateway, acting as the client of that server, takes
-each elicitation request out of the result and sends it to the handshake client as an `elicitation/create` request.
-When the user's reply comes back, the gateway itself sends the retry to the server with the reply and the server's
+each elicitation request out of the result and sends it to the handshake client as an `elicitation/create` request. When
+the user's reply comes back, the gateway itself sends the retry to the server with the reply and the server's
 `requestState`. The handshake client sees an ordinary open tool call.
 
 A <Badge type="info" text="stateless" /> client in front of a <Badge type="info" text="stateless" /> server needs no
@@ -166,8 +176,8 @@ has a reason to add something. The server knows nothing about the gateway's call
 sending a retry with another user's `requestState`. A gateway that meters calls also wants to know that a retry belongs
 to a call it already counted. It can wrap the server's `requestState` inside one of its own that records these facts.
 The spec requires a server to protect a `requestState` against changes by the client, for example with a signature,
-whenever the state affects authorization or business logic. The gateway's wrapper does both, so it needs that
-protection too.
+whenever the state affects authorization or business logic. The gateway's wrapper does both, so it needs that protection
+too.
 
 ::: info How we do it in bundlemcp
 For a handshake client we send the elicitation request on the client's GET stream, through the message bus to whichever
@@ -185,12 +195,12 @@ other arguments does not match. The metering key makes sure a call that asks the
 
 ## A stateless client in front of a handshake server
 
-The fourth combination, a <Badge type="info" text="stateless" /> client in front of a
-<Badge type="warning" text="handshake" /> server, is the one where the gateway has to wait. The handshake server sends
+The fourth combination, a <Badge type="info" text="stateless" /> client in front of
+a <Badge type="warning" text="handshake" /> server, is the one where the gateway has to wait. The handshake server sends
 `elicitation/create` and keeps its tool call open, which means the gateway holds an open HTTP connection to the server.
 The stateless client expects the opposite: an immediate `input_required` result, which ends its request. Its retry is a
-new request, so the load balancer may hand it to any instance. The instance that holds the open connection to the
-server is called the holding instance below. The one that gets the retry is the receiving instance. Unlike in the first
+new request, so the load balancer may hand it to any instance. The instance that holds the open connection to the server
+is called the holding instance below. The one that gets the retry is the receiving instance. Unlike in the first
 combination, no client request stays open on the holding instance to carry the final result back.
 
 Any approach has to bring the user's reply from the receiving instance to the server's open call, or else replace that
@@ -216,7 +226,12 @@ the message bus under that name. A live holding instance normally picks it up wi
 seconds for it. It then passes the reply to the server and streams the final result back over the bus to the receiving
 instance, which returns it to the client.
 
-<LikeC4Diagram view="versionPark" />
+<LikeC4Diagram
+  view="versionPark"
+  caption="Parking a tool call: the holding instance keeps the server's call open and answers the client with
+    input_required (1 to 4). The retry reaches the receiving instance (5), and the reply and the result
+    travel between the two instances over the message bus (6 to 10)."
+/>
 
 If no instance picks the reply up, for example because the holding instance shut down during a deploy, the receiving
 instance re-runs the call and logs the re-run. The client still gets a result. The re-run matches each elicitation
@@ -244,9 +259,8 @@ shared store, so any instance continues that session without a new handshake. Fo
 a server session from its own pool.
 
 The local Docker Compose stack from our [quickstart](https://github.com/wingfold-ai/bundlemcp#quickstart) registers an
-`echo` server that speaks 2026-07-28. A handshake client can still use it. It opens a session (the authorization and
-accept headers are left out here):
-
+`echo` server that speaks [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). A handshake client can
+still use it. It opens a session (the authorization and accept headers are left out here):
 ```http
 POST /demo/mcp
 Content-Type: application/json
