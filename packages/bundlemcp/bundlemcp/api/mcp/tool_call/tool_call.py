@@ -437,7 +437,7 @@ class ToolCall:
         try:
             match outcome.upstream_reach:
                 case UpstreamReach.UNREACHABLE:
-                    await health.failed(server.id, outcome.error_message or "unreachable")
+                    await health.failed(server.id, outcome.operator_message or "unreachable")
                 case UpstreamReach.ANSWERED:
                     await health.succeeded(server.id, server.health_status)
         except Exception:
@@ -467,6 +467,6 @@ class ToolCall:
                 status=status,
                 outcome=outcome.meter_outcome,
                 duration_ms=int((time.monotonic() - started) * 1000),
-                error_message=outcome.error_message,
+                error_message=outcome.operator_message,
             ),
         )

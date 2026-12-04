@@ -17,6 +17,7 @@ from bundlemcp.api.mcp.tool_call.call_outcome import (
     CallOutcome,
 )
 from bundlemcp.api.mcp.tool_call.call_status import CallStatus
+from bundlemcp.api.mcp.upstream.client_error_message import client_error_message
 from bundlemcp.api.mcp.upstream.jsonrpc_code import jsonrpc_code
 from bundlemcp.api.mcp.upstream.upstream_leases import UpstreamLeases
 from bundlemcp.application.serving.call_handle import CallHandle
@@ -209,14 +210,11 @@ class UpstreamCall:
             log.warning(
                 "upstream.call_failed", server=self._tool.server.name, tool=self._tool.tool.name
             )
-            message = (
-                self._oversized_reason()
-                if self.responses.oversized_limit is not None
-                else str(exc)[:500]
-            )
+            oversized = self.responses.oversized_limit is not None
             return CallOutcome(
                 status=CallStatus.ERROR,
-                error_message=message,
+                error_message=self._oversized_reason() if oversized else client_error_message(exc),
+                detail=None if oversized else str(exc)[:500],
                 code=UPSTREAM_FAILURE,
                 failure_reach=UpstreamReach.of_failure(
                     self.responses, jsonrpc_code=jsonrpc_code(exc)

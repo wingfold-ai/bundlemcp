@@ -23,7 +23,15 @@ class CallOutcome(BaseModel):
         description="The upstream's InputRequiredResult when it asked for client input itself",
     )
     error_message: str | None = Field(
-        default=None, description="Human-readable failure text when the call did not succeed"
+        default=None,
+        description="Failure text the client receives when the call did not succeed",
+    )
+    detail: str | None = Field(
+        default=None,
+        description=(
+            "Fuller failure text for the audit log and the upstream's health, never sent to the"
+            " client; falls back to error_message when unset"
+        ),
     )
     code: int | None = Field(default=None, description="JSON-RPC error code to report, if any")
     failure_reach: UpstreamReach = Field(
@@ -42,6 +50,11 @@ class CallOutcome(BaseModel):
         if self.reached_upstream:
             return UpstreamReach.ANSWERED  # any MCP answer, a tool error included
         return self.failure_reach
+
+    @property
+    def operator_message(self) -> str | None:
+        """The failure text the audit log and health record keep."""
+        return self.detail or self.error_message
 
     @property
     def meter_outcome(self) -> MeterOutcome:

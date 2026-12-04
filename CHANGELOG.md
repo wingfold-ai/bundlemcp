@@ -6,6 +6,21 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.6] - 2026-12-04
+
+### Changed
+
+- A failed `prompts/get` or upstream tool call no longer shows the exception text to the MCP client. The client gets
+  "the upstream server failed to answer" instead, unless the upstream itself answered with a JSON-RPC error, whose
+  message is still passed on. ([#260](https://github.com/wingfold-ai/bundlemcp/pull/260))
+- The audit record and the upstream's health status still keep the fuller failure text for an upstream tool call, so
+  operators can see what went wrong. ([#260](https://github.com/wingfold-ai/bundlemcp/pull/260))
+
+### Security
+
+- Internal hosts, URLs and file paths from refused connections, timeouts or gateway faults are no longer sent to MCP
+  clients in `prompts/get` and tool call errors. ([#260](https://github.com/wingfold-ai/bundlemcp/pull/260))
+
 ## [0.4.5] - 2026-11-25
 
 ### Fixed
