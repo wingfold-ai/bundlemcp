@@ -97,15 +97,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO)
     if not REDIRECT_URIS:
         log.warning("OAUTH_DEMO_REDIRECT_URIS is empty: no client can complete the flow")
-    settings = SimpleAuthSettings()
+    # the demo login is documented in README.md; a log never carries a password
     log.info(
-        "oauth-demo: issuer %s, MCP at %s/mcp, client %s -> %s, demo login %s / %s",
+        "oauth-demo: issuer %s, MCP at %s/mcp, client %s -> %s",
         PUBLIC_URL,
         PUBLIC_URL,
         CLIENT_ID,
         REDIRECT_URIS,
-        settings.demo_username,
-        settings.demo_password,
     )
     uvicorn.run(build_app(), host="0.0.0.0", port=PORT, log_level="info")
 
