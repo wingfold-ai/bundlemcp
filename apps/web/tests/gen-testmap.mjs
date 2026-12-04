@@ -49,7 +49,7 @@ for (const s of scenarios) {
     seen.add(id);
     const r = requirement(id);
     const text = r.text.length > 160 ? `${r.text.slice(0, 157)}…` : r.text;
-    lines.push(`| ${id} | \`${r.spec}\` | ${text.replace(/\|/g, "\\|")} |`);
+    lines.push(`| ${id} | \`${r.spec}\` | ${text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")} |`);
   }
 }
 lines.push("");

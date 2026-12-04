@@ -16,9 +16,7 @@ export default async function globalSetup(config: FullConfig) {
   await page.locator("#password").fill("admin");
   await page.locator("#kc-login").click();
   // back on the web app, signed in
-  await page.waitForURL(new RegExp(webUrl.replace(/[/:]/g, "\\$&")), {
-    timeout: 30_000,
-  });
+  await page.waitForURL((url) => url.href.startsWith(webUrl), { timeout: 30_000 });
   await page.waitForSelector('[data-testid="app-title"]');
 
   await page.context().storageState({ path: "tests/.auth/admin.json" });
