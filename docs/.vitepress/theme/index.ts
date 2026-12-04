@@ -1,12 +1,13 @@
 import { h } from "vue";
 import type { Theme } from "vitepress";
-import DefaultTheme from "vitepress/theme";
+import DefaultTheme from "vitepress/theme-without-fonts";
 import BlogPostHeader from "./BlogPostHeader.vue";
 import HomePipeline from "./HomePipeline.vue";
 import ImageLightbox from "./ImageLightbox.vue";
 import LikeC4Diagram from "./LikeC4Diagram.vue";
 import RepositoryNotice from "./RepositoryNotice.vue";
 import RoadmapLine from "./RoadmapLine.vue";
+import "./fonts.css";
 import "./custom.css";
 
 export default {
