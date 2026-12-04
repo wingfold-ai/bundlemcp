@@ -44,6 +44,10 @@
     "esbuild": "^0.28.2",
     "openapi-typescript": {
       "typescript": "$typescript"
-    }
+    },
+    "tar": "^8.1.0",
+    "cross-spawn": "^7.1.0",
+    "ws": "^8.23.1",
+    "terser": "^5.51.4"
   }
 }
