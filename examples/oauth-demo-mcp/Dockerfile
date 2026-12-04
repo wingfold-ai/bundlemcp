@@ -13,7 +13,8 @@ ARG SDK_GIT=git+https://github.com/modelcontextprotocol/python-sdk.git@${SDK_COM
 COPY requirements.txt .
 # git is needed only to fetch the SDK and is purged in the same layer; a pinned Debian
 # package version breaks the build as soon as the security archive drops that version
-# hadolint ignore=DL3008
+# (DL3008). The git requirements are pinned by commit, which DL3013 does not recognize.
+# hadolint ignore=DL3008,DL3013
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && pip install --no-cache-dir --require-hashes -r requirements.txt \
