@@ -14,6 +14,7 @@ from bundlemcp.api.mcp.protocol.dialect import ProtocolEra
 from bundlemcp.api.mcp.protocol.jsonrpc import rpc_error, rpc_result
 from bundlemcp.api.mcp.protocol.jsonrpc_message import JsonRpcMessage
 from bundlemcp.api.mcp.protocol.request_context import RequestContext
+from bundlemcp.api.mcp.upstream.client_error_message import client_error_message
 from bundlemcp.application.serving.bundle_content_reader import BundleContentReader
 from bundlemcp.domain.bundles.member_entry_ref import MemberEntryRef
 from bundlemcp.domain.bundles.presented_name import PresentedName
@@ -81,14 +82,15 @@ class PromptsGetHandler:
             return rpc_error(message.id, -32000, self._fanout.credentials.connect_hint(server))
         except Exception as exc:
             log.warning("prompts.get_failed", server=server.name)
-            return rpc_error(message.id, -32000, str(exc)[:200])
+            return rpc_error(message.id, -32000, client_error_message(exc, limit=200))
         return rpc_result(message.id, ctx.shape(dump(result)))
 
     def _failed(self, server: McpServer | None, exc: Exception | None) -> dict[str, Any]:
         if isinstance(exc, NeedsConnect) and server is not None:
             return {"code": -32000, "message": self._fanout.credentials.connect_hint(server)}
         log.warning("prompts.get_failed", server=server.name if server else None)
-        return {"code": -32000, "message": str(exc)[:200] if exc else "prompt unavailable"}
+        message = client_error_message(exc, limit=200) if exc else "prompt unavailable"
+        return {"code": -32000, "message": message}
 
     async def _bundle_prompt(
         self, ctx: RequestContext, message: JsonRpcMessage, name: str
