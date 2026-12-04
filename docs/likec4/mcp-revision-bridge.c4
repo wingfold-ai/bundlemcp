@@ -1,0 +1,70 @@
+// Parking a tool call: diagram for the blog post
+// docs/blog/translating-between-mcp-versions.md. Generic actors, two instances of
+// the gateway. The steps live only in the dynamic view: no model relationship is
+// declared here, so none of these elements leaks into the views of model.c4.
+//
+// Colours follow the documentation palette of model.c4: brand teal for what
+// bundlemcp owns, slate for everything outside it. Edge labels stay short: the
+// embed draws them on one line at 21px, so a long label is cut off.
+
+model {
+  versionClient = external 'Stateless client' {
+    description 'Speaks 2026-07-28'
+    style {
+      color outside
+    }
+  }
+  versionHolding = container 'bundlemcp, holding instance' {
+    description 'Keeps the call to the server open'
+    style {
+      color brand
+    }
+  }
+  versionReceiving = container 'bundlemcp, receiving instance' {
+    description 'Gets the retry'
+    style {
+      color brand
+    }
+  }
+  versionServer = external 'Handshake server' {
+    description 'Speaks 2025-11-25'
+    style {
+      color outside
+    }
+  }
+}
+
+views {
+  // Same flow in the words of translating-between-mcp-versions.md: handshake and
+  // stateless versions, holding and receiving instance, requestState, message bus
+  dynamic view versionPark {
+    title 'Parking a tool call'
+    description 'A handshake server asks the user for input; a stateless client answers with a retry that may reach another instance'
+    variant sequence
+
+    versionClient -> versionHolding 'tools/call'
+    versionHolding -> versionServer 'tools/call'
+    versionHolding <- versionServer 'elicitation/create' {
+      line solid
+    }
+    versionClient <- versionHolding 'input_required + requestState' {
+      line solid
+    }
+    versionClient -> versionReceiving 'retry + reply'
+    versionReceiving -> versionHolding 'reply, via message bus' {
+      color brand
+    }
+    versionHolding -> versionServer 'reply'
+    versionHolding <- versionServer 'result' {
+      line solid
+    }
+    versionHolding -> versionReceiving 'result, via message bus' {
+      color brand
+    }
+    versionClient <- versionReceiving 'result' {
+      line solid
+    }
+
+    include versionClient, versionHolding, versionReceiving, versionServer
+  }
+}

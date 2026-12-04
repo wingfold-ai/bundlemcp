@@ -23,10 +23,12 @@ export interface Post {
   date: string;
   author: string;
   authorLink: string;
+  draft: boolean;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const POST_PAGE = /^blog\/[^/]+\.md$/;
+// a post's LinkedIn draft (<slug>.linkedin.md) sits beside it and is not a post
+const POST_PAGE = /^blog\/(?![^/]+\.linkedin\.md$)[^/]+\.md$/;
 
 /** Whether a page, by its path inside docs/, is a blog post (the index is not one). */
 export function isPostPage(relativePath: string): boolean {
@@ -67,7 +69,15 @@ export function readPost(frontmatter: Record<string, unknown>, url: string, page
     problems.push(`author "${author}" is not one of ${Object.keys(AUTHORS).join(", ")}`);
   }
   if (problems.length) throw new Error(`Blog post ${page}: ${problems.join("; ")}`);
-  return { url, title, description, date: date!, author, authorLink: AUTHORS[author] };
+  return {
+    url,
+    title,
+    description,
+    date: date!,
+    author,
+    authorLink: AUTHORS[author],
+    draft: isDraft(frontmatter),
+  };
 }
 
 /**
@@ -77,7 +87,7 @@ export function readPost(frontmatter: Record<string, unknown>, url: string, page
 export function draftSources(docsDir: string): string[] {
   const blogDir = join(docsDir, "blog");
   return readdirSync(blogDir)
-    .filter((name) => name.endsWith(".md") && name !== "index.md")
+    .filter((name) => name.endsWith(".md") && name !== "index.md" && !name.endsWith(".linkedin.md"))
     .filter((name) => {
       const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(blogDir, name), "utf8"));
       return frontmatter !== null && /^draft:\s*true\s*$/m.test(frontmatter[1]);
@@ -85,12 +95,16 @@ export function draftSources(docsDir: string): string[] {
     .map((name) => `blog/${name}`);
 }
 
-/** The published posts, newest first; drafts are left out, a malformed post throws. */
-export function postsLoader() {
+/**
+ * The published posts, newest first; a malformed post throws. Drafts are left out
+ * unless `includeDrafts` is set, which only the dev server's blog index does.
+ */
+export function postsLoader({ includeDrafts = false }: { includeDrafts?: boolean } = {}) {
   return createContentLoader("blog/*.md", {
     transform(pages): Post[] {
       return pages
-        .filter((page) => page.url !== "/blog/" && !isDraft(page.frontmatter))
+        .filter((page) => page.url !== "/blog/" && !page.url.endsWith(".linkedin"))
+        .filter((page) => includeDrafts || !isDraft(page.frontmatter))
         .map((page) => readPost(page.frontmatter, page.url, page.url))
         .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
     },

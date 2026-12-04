@@ -74,18 +74,46 @@ heading of its own; the post header shows the title, the date and the author lin
 ---
 title: The title of the post
 description: One or two sentences for the blog index, the feed, search results and link previews.
+summary: >-
+  Two sentences under the title, like the standfirst of a news article: the key fact and what the post
+  covers.
 date: 2026-12-01
 author: Marius Högger
 draft: true
 ---
 ```
 
-`author` must be a name in the `AUTHORS` table of `.vitepress/blog-posts.ts`, which holds the profile the author line
-links to. A post with a field missing, a date not written `YYYY-MM-DD` or an unknown author fails the build.
+`summary` is shown between the title and the date line. It states the post's key facts, so a reader who stops there
+still knows the point; `description` stays the short teaser for listings and previews. `author` must be a name in the
+`AUTHORS` table of `.vitepress/blog-posts.ts`, which holds the profile the author line links to. A post with a field
+missing, a date not written `YYYY-MM-DD` or an unknown author fails the build.
 
 `draft: true`, written exactly so, keeps a post out of the production build: no page, no entry in the blog index, the
 RSS feed (`/blog/feed.xml`), the sitemap or `llms.txt`. `npm run dev` still shows it, marked as a draft. Delete the
 line to publish. A draft is public in the repository, so a post goes in as a draft only once it is close to done.
+
+A post is a normal blog post for developers who work with MCP, not an article about bundlemcp. Each topic is introduced
+on a neutral level first: the problem, why it is hard and which approaches are valid. Only after that may a section of
+its own show how bundlemcp solves it, and that section names bundlemcp as one worked example. A post never opens with
+bundlemcp and never explains a general concept, such as what a gateway is, through bundlemcp. Posts do not refer to
+their author ("I", "my gateway") and do not name the libraries or services behind bundlemcp (write "a shared store", not
+the product), unless the post is about that choice. Diagrams use the palette of `likec4/model.c4`: teal for bundlemcp,
+slate for everything else. Every diagram in a post carries a caption that says in a sentence what it shows and how to
+read its numbered steps: `<LikeC4Diagram view="…" caption="…" />`.
+
+An inline tag such as `<Badge … />` must never start a source line. Markdown then reads it
+as an HTML block and breaks the paragraph in two. `rumdl fmt` rewraps without knowing this, so check
+`grep -n '^<Badge' blog/*.md` after formatting a post. Nor may a source line break fall directly between two
+inline elements, such as a version tag and a link: the page build drops that line break, and the two words run together.
+Every MCP version date in running text links to that version's spec page, for example
+`[2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)`. A date that is a literal protocol value stays
+in backticks, and dates in code stay as they are. Every mention of an SEP links to that proposal.
+
+Before a post goes in, check that it reads cold: the `progressive-read` workflow
+(`.claude/workflows/progressive-read.js`, run from Claude Code with the post's Markdown as `args.text`) gives every
+paragraph to a fresh agent that has read only the paragraphs before it, and reports where such a reader loses the
+thread. Fix the first failing paragraph, then run it again, since a changed paragraph changes what every later reader
+sees.
 
 Published posts are listed newest first on `/blog/`, in the feed and under `## Blog` in `llms.txt`;
 `tools/check_docs_blog.py` checks in CI that the three agree and that no draft was built.

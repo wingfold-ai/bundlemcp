@@ -129,6 +129,15 @@ html:not(.dark) .dark-only {
   color: var(--vp-c-text-2);
   font-size: 14px;
 }
+.vp-doc ul.blog-index .draft {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--vp-c-warning-soft);
+  color: var(--vp-c-warning-1);
+  font-size: 13px;
+  font-weight: 600;
+}
 .vp-doc ul.blog-index a.title {
   font-size: 18px;
   font-weight: 600;
@@ -136,4 +145,52 @@ html:not(.dark) .dark-only {
 }
 .vp-doc ul.blog-index .description {
   color: var(--vp-c-text-2);
+}
+
+/* Status labels in blog tables (`<span class="status ok">recovers</span>`):
+   green and red for an outcome, grey for no data. Kept apart from the badges,
+   whose amber and grey name the handshake and stateless MCP versions, and from
+   the teal brand colour, which stays reserved for bundlemcp. */
+.vp-doc .status {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.vp-doc .status.ok {
+  background: var(--vp-c-green-soft);
+  color: var(--vp-c-green-1);
+}
+.vp-doc .status.fail {
+  background: var(--vp-c-red-soft);
+  color: var(--vp-c-red-1);
+}
+.vp-doc .status.none {
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+}
+/* Version dates in blog text link to their spec page; keep such a link whole,
+   never broken at the hyphens. */
+.vp-doc a[href$="/specification/2025-03-26"],
+.vp-doc a[href$="/specification/2025-06-18"],
+.vp-doc a[href$="/specification/2025-11-25"],
+.vp-doc a[href$="/specification/2026-07-28"] {
+  white-space: nowrap;
+}
+
+/* Links in blog posts: a thin, faint underline that turns solid on hover or
+   keyboard focus. The underline stays because colour alone does not mark a
+   link here: the teal reaches only 2.3:1 against body text in light mode and
+   1.3:1 in dark mode, below the 3:1 a colour-only link would need. */
+.blog-page .vp-doc a:not(.header-anchor) {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+.blog-page .vp-doc a:not(.header-anchor):hover,
+.blog-page .vp-doc a:not(.header-anchor):focus-visible {
+  text-decoration-color: currentColor;
 }
