@@ -16,15 +16,17 @@ on:
 
 permissions:
   contents: read
-  packages: write
-  # signed build provenance for each pushed image (artifact attestations)
-  id-token: write
-  attestations: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      # signed build provenance for each pushed image (artifact attestations)
+      id-token: write
+      attestations: write
     strategy:
       matrix:
         image: [gateway, web]
