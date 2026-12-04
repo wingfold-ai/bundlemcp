@@ -9,7 +9,7 @@ from redis.exceptions import ConnectionError
 
 
 class RestartingStore:
-    """A RESP endpoint that answers PING, and can forget every open connection.
+    """A RESP endpoint that answers HELLO and PING, and can forget every open connection.
 
     After ``restart()`` a connection that existed before reads the next command
     and is reset without a reply, as a restarted Valkey behind a Service does:
@@ -35,23 +35,31 @@ class RestartingStore:
 
     async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         born = self._generation
-        while await self._read_command(reader):
+        while (command := await self._read_command(reader)) is not None:
             if born != self._generation:
                 writer.transport.abort()
                 return
-            writer.write(b"+PONG\r\n")
+            writer.write(self._reply(command))
             await writer.drain()
         writer.close()
 
     @staticmethod
-    async def _read_command(reader: asyncio.StreamReader) -> bool:
+    def _reply(command: list[bytes]) -> bytes:
+        # redis-py opens each connection with HELLO 3; Valkey answers with a RESP3 map.
+        if command and command[0].upper() == b"HELLO":
+            return b"%1\r\n+proto\r\n:3\r\n"
+        return b"+PONG\r\n"
+
+    @staticmethod
+    async def _read_command(reader: asyncio.StreamReader) -> list[bytes] | None:
         header = await reader.readline()  # *<argc>
         if not header:
-            return False
+            return None
+        arguments = []
         for _ in range(int(header[1:])):
             await reader.readline()  # $<len>
-            await reader.readline()  # the argument
-        return True
+            arguments.append((await reader.readline()).rstrip(b"\r\n"))
+        return arguments
 
 
 async def test_pooled_connection_dead_after_restart_is_replaced():
