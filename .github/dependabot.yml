@@ -43,6 +43,23 @@ updates:
     commit-message:
       prefix: chore
     labels: ["dependencies"]
+  # the example images' hash-pinned requirements.txt; the OAuth demo's SDK packages come
+  # from git at a pinned commit and are updated by hand with its requirements
+  - package-ecosystem: pip
+    directories:
+      - /examples/conformance-mcp
+      - /examples/echo-mcp
+      - /examples/identity-demo-mcp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      examples:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+    labels: ["dependencies"]
   - package-ecosystem: docker
     directories:
       - /apps/gateway
