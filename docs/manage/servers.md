@@ -18,6 +18,10 @@ API=https://gw.example.com/api/v1
 AUTH="Authorization: Bearer $SERVICE_KEY"
 ```
 
+Registering a server, step by step, recorded from the admin app:
+
+<SlideShow id="register-an-upstream-server" />
+
 ## Which settings a server needs
 
 Most of a server's configuration is a fact about the server, and the gateway asks the server instead of you. Only one

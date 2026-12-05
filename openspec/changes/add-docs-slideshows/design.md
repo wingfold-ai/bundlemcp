@@ -204,9 +204,9 @@ mix edge cases into the happy path, which is exactly what a slideshow must not s
   publishing only from CI on `main`, so one machine type paints every published frame.
 - **[The slides pull request does not trigger CI]** → Documented in its body (D7). It changes only static files,
   which the docs build and the hermetic check (run by any later CI) cover.
-- **[The repository grows with screenshots]** → Lossless WebP of a 1280×800 admin screen is roughly 30–80 KB a
-  frame, so four slideshows × two themes × about 10 frames is about 5 MB. Unchanged frames keep their bytes, so
-  history grows only with real changes.
+- **[The repository grows with screenshots]** → Lossless WebP of a 1280×800 admin screen is 60–200 KB. The first
+  four slideshows publish 58 frames in 9.6 MB. Unchanged frames keep their bytes (three recordings in a row republished
+  nothing once timestamps, durations and a discovery race were handled), so history grows only with real changes.
 - **[A caption claims something the screenshot does not yet show]** → `ready` and `expect` before every outcome
   shot (D1). The contributor page makes it a rule.
 

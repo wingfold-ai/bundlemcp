@@ -203,7 +203,8 @@ onBeforeUnmount(() => {
             ‹
           </button>
           <button type="button" :aria-label="playing ? 'Pause' : 'Play'" @click="toggle">
-            {{ playing ? "❚❚" : "▶" }}
+            <!-- U+FE0E asks for the text form, not the coloured emoji -->
+            {{ playing ? "❚❚" : "▶\uFE0E" }}
           </button>
           <button
             type="button"

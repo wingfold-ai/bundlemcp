@@ -28,18 +28,18 @@
 
 ## 3. The player
 
-- [ ] 3.1 Add `docs/.vitepress/theme/slideshow-steps.ts` (entries to steps) and `SlideShow.vue` (browser frame,
+- [x] 3.1 Add `docs/.vitepress/theme/slideshow-steps.ts` (entries to steps) and `SlideShow.vue` (browser frame,
   gliding cursor, highlights, captions, controls, keys, swipe, step list, autoplay in view, reduced motion, theme
   switch, not-recorded fallback). Register it in `theme/index.ts`. Verify: `npm run build` in `docs/` passes, and the
   page plays in `vitepress dev` in both themes.
 
 ## 4. The first slideshows and their guides
 
-- [ ] 4.1 Write `apps/web/tests/slideshows.spec.ts` with E2E-46 (register an upstream server), E2E-47 (compose a
+- [x] 4.1 Write `apps/web/tests/slideshows.spec.ts` with E2E-46 (register an upstream server), E2E-47 (compose a
   bundle), E2E-48 (publish it through an API-key endpoint) and E2E-49 (call a tool in the inspector), each tagged
   `@slideshow` and with operator-facing captions. Add them to `tests/spec-map.json` and run `npm run test:map`.
   Verify: `npx playwright test --project=slides-light --project=slides-dark` passes against the compose stack.
-- [ ] 4.2 Run `npm run slides:publish`, commit `docs/public/slides/`, and embed each slideshow in
+- [x] 4.2 Run `npm run slides:publish`, commit `docs/public/slides/`, and embed each slideshow in
   `docs/manage/servers.md`, `bundles.md`, `endpoints.md` and `inspector.md`. Verify: the hermetic test from 2.3
   passes, and the docs build shows each slideshow.
 - [x] 4.3 Document writing, running and publishing a slideshow test in `apps/web/tests/slideshow/README.md` and
@@ -54,6 +54,6 @@
 
 ## 6. Gates
 
-- [ ] 6.1 Run and pass `uv run pytest -q`, `uv run ruff check .`, `uv run rumdl check .`, `uv run lint-imports`, the
+- [x] 6.1 Run and pass `uv run pytest -q`, `uv run ruff check .`, `uv run rumdl check .`, `uv run lint-imports`, the
   four `tools/check_*.py` docs scripts, `python3 tools/check_spec_ids.py`, `openspec validate --all --strict`,
   `npx likec4 validate docs/likec4`, and in `apps/web` `npm run typecheck` and `npm test`.

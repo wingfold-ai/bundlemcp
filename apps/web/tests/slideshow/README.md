@@ -87,7 +87,7 @@ test(testTitle("E2E-47"), { tag: SLIDESHOW_TAG }, async ({ page, steps, slides }
 | `slides.check(caption, locator, options?)` | the same, checking a box | the same |
 | `slides.step(caption, action, options?)` | runs `action` | an outcome shot |
 | `slides.shot(caption, options?)` | asserts the highlights are visible | an outcome shot |
-| `slides.volatile(locator)` | nothing | that part's boxes with every later shot |
+| `slides.volatile(locator)` | nothing | that part's boxes with every later shot (timestamps and `… ms` durations always are) |
 | `slides.expectServerError(pattern)` | lets a 5xx matching `"STATUS METHOD /path"` pass | nothing |
 
 `options` takes `result` (the outcome's caption), `ready` (what the outcome describes; the step waits for it),

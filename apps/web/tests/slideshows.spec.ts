@@ -66,12 +66,20 @@ test(testTitle("E2E-46"), { tag: SLIDESHOW_TAG }, async ({ page, steps, slides }
       await page.waitForURL(new RegExp(`/upstreams/${SERVER}$`));
     }),
     then("its tools are discovered", { req: "UPS-17" }, async () => {
-      await slides.click("On the server's page, refresh its tools", page.getByTestId("refresh-tools"), {
-        ready: page.getByTestId("tool-echo"),
-        result: "The server's tools are listed, ready to be added to a bundle.",
-        highlights: [{ label: "Discovered tools", locator: page.getByTestId("tools-table") }],
-        hero: true,
-      });
+      // Registering starts discovery in the background; the page shows the tools once it is
+      // done, so the screenshot waits for that rather than racing it.
+      await expect(async () => {
+        await page.reload();
+        await expect(page.getByTestId("tool-echo")).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 30_000 });
+      await page.getByTestId("tools-table").scrollIntoViewIfNeeded();
+      await slides.shot(
+        "bundlemcp discovers the server's tools by itself. Refresh tools fetches them again after the server changes.",
+        {
+          highlights: [{ label: "Discovered tools", locator: page.getByTestId("tools-table") }],
+          hero: true,
+        },
+      );
     }),
   ]);
 
@@ -163,6 +171,8 @@ test(testTitle("E2E-48"), { tag: SLIDESHOW_TAG }, async ({ page, steps, slides }
       await slides.select("Choose an endpoint key", page.getByTestId("key-kind"), "endpoint");
       await slides.check("Limit it to the new endpoint", page.getByTestId(`scope-${ENDPOINT}`));
       slides.volatile(page.getByTestId("created-key-value"));
+      // The new key's prefix, shown in its row, is as random as the key.
+      slides.volatile(page.getByTestId(`key-${KEY}`).getByRole("cell").nth(1));
       await slides.click("Click Create", page.getByTestId("key-create"), {
         ready: page.getByTestId("created-key-value"),
         result: "The key is shown once. Copy it now: a client sends it as a bearer token to the endpoint's URL.",
@@ -204,7 +214,8 @@ test(testTitle("E2E-49"), { tag: SLIDESHOW_TAG }, async ({ page, steps, slides }
         page.getByTestId("inspector-arg-text"),
         "Hello from the docs",
       );
-      slides.volatile(page.getByTestId("inspector-duration"));
+      // "Result in 15 ms (connecting: 11 ms)": both timings differ in every run.
+      slides.volatile(page.getByText(/^Result in \d+ ms/));
       await slides.click("Click Call", page.getByTestId("inspector-call"), {
         ready: page.getByTestId("inspector-result"),
       });

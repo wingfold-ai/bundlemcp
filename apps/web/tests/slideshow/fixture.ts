@@ -116,7 +116,9 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
   slides: async ({ page, baseURL }, use, testInfo) => {
     const recording = testInfo.tags.includes(SLIDESHOW_TAG) ? recordingFor(testInfo) : null;
     const origins = new Set([new URL(baseURL ?? "http://localhost:3000").origin, new URL(GATEWAY_URL).origin]);
-    const volatile: Locator[] = [];
+    // What differs in every run by itself, on any page: timestamps (rendered as <time>) and
+    // the durations the Inspector reports. A slideshow adds its own with slides.volatile.
+    const volatile: Locator[] = [page.locator("time"), page.getByText(/\b\d+(\.\d+)? ?ms\b/)];
     const expected: RegExp[] = [];
     const failures: string[] = [];
 
@@ -187,6 +189,9 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
     async function approach(caption: string, target: Locator): Promise<void> {
       await expect(target.first(), caption).toBeVisible();
       if (!recording) return;
+      // Let late content land first: scrolling while a card above still grows would put the
+      // target somewhere else in every run.
+      await settle(page);
       // To the middle, where no sticky header or footer can cover it.
       await target.first().evaluate((element) => element.scrollIntoView({ block: "center" }));
       const box = await boxOfLocator(target, caption);

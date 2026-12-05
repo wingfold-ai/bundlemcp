@@ -15,6 +15,10 @@ API=https://gw.example.com/api/v1
 AUTH="Authorization: Bearer $SERVICE_KEY"
 ```
 
+Creating a bundle and adding a server to it, recorded from the admin app:
+
+<SlideShow id="compose-a-bundle" />
+
 ## Creating a bundle
 
 ```bash

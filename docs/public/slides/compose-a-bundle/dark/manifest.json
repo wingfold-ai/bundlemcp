@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "slug": "compose-a-bundle",
+  "id": "E2E-47",
+  "title": "Compose a bundle: create it, add an upstream server and see its tools (docs slideshow)",
+  "theme": "dark",
+  "viewport": {
+    "w": 1280,
+    "h": 800
+  },
+  "entries": [
+    {
+      "kind": "chapter",
+      "text": "Create the bundle"
+    },
+    {
+      "kind": "narration",
+      "text": "A bundle is the set of tools one client sees, drawn from one or more upstream servers."
+    },
+    {
+      "kind": "approach",
+      "file": "01.webp",
+      "path": "/bundles",
+      "volatile": [
+        {
+          "x": 1043,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1043,
+          "y": 161,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Name the bundle",
+      "target": {
+        "x": 265,
+        "y": 286,
+        "w": 542,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "02.webp",
+      "path": "/bundles",
+      "volatile": [
+        {
+          "x": 1043,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1043,
+          "y": 161,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Describe who it is for",
+      "target": {
+        "x": 265,
+        "y": 348,
+        "w": 542,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "03.webp",
+      "path": "/bundles",
+      "volatile": [
+        {
+          "x": 1043,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1043,
+          "y": 161,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Click Create",
+      "target": {
+        "x": 265,
+        "y": 390,
+        "w": 57,
+        "h": 28
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "04.webp",
+      "path": "/bundles",
+      "volatile": [
+        {
+          "x": 1055,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1055,
+          "y": 161,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1055,
+          "y": 201,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "The bundle is listed. It holds no tools yet.",
+      "highlights": [
+        {
+          "label": "New bundle",
+          "x": 248,
+          "y": 193,
+          "w": 976,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "kind": "approach",
+      "file": "04.webp",
+      "path": "/bundles",
+      "volatile": [
+        {
+          "x": 1055,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1055,
+          "y": 161,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1055,
+          "y": 201,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Open it",
+      "target": {
+        "x": 260,
+        "y": 201,
+        "w": 117,
+        "h": 20
+      }
+    },
+    {
+      "kind": "chapter",
+      "text": "Add upstream servers"
+    },
+    {
+      "kind": "approach",
+      "file": "05.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Choose an upstream server",
+      "target": {
+        "x": 265,
+        "y": 384,
+        "w": 320,
+        "h": 31
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "06.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Click Add",
+      "target": {
+        "x": 593,
+        "y": 386,
+        "w": 94,
+        "h": 28
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "07.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "echo is a member of the bundle.",
+      "highlights": [
+        {
+          "label": "Members",
+          "x": 265,
+          "y": 298,
+          "w": 942,
+          "h": 79
+        }
+      ]
+    },
+    {
+      "kind": "outcome",
+      "file": "07.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Its tools are in the bundle, each named after its server. Switch off any the client should not see.",
+      "highlights": [
+        {
+          "label": "Tools",
+          "x": 265,
+          "y": 510,
+          "w": 942,
+          "h": 345
+        }
+      ],
+      "hero": true
+    }
+  ]
+}
