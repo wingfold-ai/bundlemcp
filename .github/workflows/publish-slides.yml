@@ -1,0 +1,106 @@
+# Publish the docs slideshows recorded by a CI run on main.
+#
+# CI's integration job runs every @slideshow test (apps/web/tests/slideshow/README.md) and
+# uploads the recordings as the `slides-output` artifact, also when some tests failed:
+# publish.mjs republishes only variants whose test passed and keeps the published frames of the
+# others. A frame that looks the same as the published one keeps its bytes, so the pull request
+# carries only what a reader would see change. There is one slides pull request at a time, on
+# the branch docs/slides, force-pushed by the next run. When nothing changed, an open one is
+# closed: it would only bring older frames back.
+#
+# The pull request is opened with GITHUB_TOKEN, which does not start CI on it; re-run CI by
+# hand before merging.
+
+name: publish-slides
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "CI run id whose slides-output to publish"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-slides
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: open the slides pull request
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read # download the artifact of the CI run
+      contents: write # push docs/slides
+      pull-requests: write # open, update or close the slides pull request
+    env:
+      RUN_ID: ${{ github.event.inputs.run_id || github.event.workflow_run.id }}
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: docs/slides
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Download the recordings
+        id: download
+        run: |
+          set -euo pipefail
+          if gh run download "$RUN_ID" -n slides-output -D apps/web/slides-output; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No slides-output artifact on run $RUN_ID; nothing to publish."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.download.outputs.found == 'true'
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Publish into docs/public/slides
+        if: steps.download.outputs.found == 'true'
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          node tests/slideshow/publish.mjs --summary "$RUNNER_TEMP/slides-summary.md"
+      - name: Open, update or close the slides pull request
+        if: steps.download.outputs.found == 'true'
+        run: |
+          set -euo pipefail
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if git diff --quiet -- docs/public/slides && [ -z "$(git status --porcelain -- docs/public/slides)" ]; then
+            echo "No slideshow frame looks different."
+            if [ -n "$open" ]; then
+              gh pr close "$open" --comment "Run $RUN_ID recorded no visible change; closing." --delete-branch
+            fi
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add docs/public/slides
+          git commit -m "docs: Publish the slideshows recorded by CI run $RUN_ID"
+          git push --force origin "$BRANCH"
+          {
+            echo "Slideshows recorded by CI run $RUN_ID on main, published by publish-slides.yml."
+            echo
+            cat "$RUNNER_TEMP/slides-summary.md"
+            echo
+            echo "Opened with GITHUB_TOKEN, so CI did not start on it: re-run CI before merging."
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --title "docs: Publish the slideshows recorded by CI run $RUN_ID" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "docs: Publish the slideshows recorded by CI run $RUN_ID" --body-file "$RUNNER_TEMP/body.md"
+          fi

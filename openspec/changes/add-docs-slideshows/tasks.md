@@ -48,7 +48,7 @@
 
 ## 5. CI
 
-- [ ] 5.1 Upload `apps/web/slides-output` as the `slides-output` artifact from the integration job, and add
+- [x] 5.1 Upload `apps/web/slides-output` as the `slides-output` artifact from the integration job, and add
   `.github/workflows/publish-slides.yml` (D7). Verify: `actionlint`, if installed, or a YAML parse, and a dry read of
   the workflow against D7.
 
