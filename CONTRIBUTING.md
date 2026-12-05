@@ -182,6 +182,10 @@ requirement IDs and is regenerated with `npm run test:map`. CI runs every one of
 scenario may cite a
 requirement that an open change adds: `spec-map.ts` also reads the `## ADDED Requirements` of `openspec/changes/`.
 
+A browser test tagged `@slideshow` also records a captioned slideshow of its task for the manage guides, in light and
+dark; `npm run slides:publish` copies the passed recordings into the docs. How to write, run and publish one is in
+[apps/web/tests/slideshow/README.md](apps/web/tests/slideshow/README.md).
+
 The UI's pure logic (`app/utils/`) and its composables have Vitest unit tests in `apps/web/unit/`, run with `npm test`
 and in CI's frontend job; they need no stack. A test that needs a Nuxt app, such as one for `useQuery`, is named
 `*.nuxt.test.ts` and runs in the Nuxt environment; every other test runs in plain Node.

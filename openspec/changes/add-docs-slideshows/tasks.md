@@ -5,7 +5,7 @@
 - [x] 1.1 Add `apps/web/tests/slideshow/recorder.ts`: the manifest types, the content-hashed PNG store, the id-free
   path, and `finish(passed)` writing `manifest.json` and `.passed`. Covered by a vitest unit test under
   `apps/web/unit/slideshow/` (dedup, path, manifest shape).
-- [ ] 1.2 Add `apps/web/tests/slideshow/fixture.ts`: a `test` that extends the gherkin `test` with a `slides` fixture
+- [x] 1.2 Add `apps/web/tests/slideshow/fixture.ts`: a `test` that extends the gherkin `test` with a `slides` fixture
   (`click`, `fill`, `select`, `check`, `shot`, `heading`, `narrate`, `volatile`, `expectServerError`). It records only
   for `@slideshow` tests, settles the page before each shot, checks the 5xx signal, and resolves the slug from
   `spec-map.json`. Verify: `npx playwright test --list` lists the slideshow tests in the slideshow projects only.
@@ -42,7 +42,7 @@
 - [ ] 4.2 Run `npm run slides:publish`, commit `docs/public/slides/`, and embed each slideshow in
   `docs/manage/servers.md`, `bundles.md`, `endpoints.md` and `inspector.md`. Verify: the hermetic test from 2.3
   passes, and the docs build shows each slideshow.
-- [ ] 4.3 Document writing, running and publishing a slideshow test in `apps/web/tests/slideshow/README.md` and
+- [x] 4.3 Document writing, running and publishing a slideshow test in `apps/web/tests/slideshow/README.md` and
   link it from `CONTRIBUTING.md`. Add ADR-0069 with its
   index and arc42 rows. Verify: `rumdl check`, `check_docs_links.py` and `check_adr_graph.py` pass.
 
