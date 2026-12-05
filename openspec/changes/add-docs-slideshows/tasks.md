@@ -2,26 +2,26 @@
 
 ## 1. Recording slideshows from end-to-end tests
 
-- [ ] 1.1 Add `apps/web/tests/slideshow/recorder.ts`: the manifest types, the content-hashed PNG store, the id-free
+- [x] 1.1 Add `apps/web/tests/slideshow/recorder.ts`: the manifest types, the content-hashed PNG store, the id-free
   path, and `finish(passed)` writing `manifest.json` and `.passed`. Covered by a vitest unit test under
   `apps/web/unit/slideshow/` (dedup, path, manifest shape).
 - [ ] 1.2 Add `apps/web/tests/slideshow/fixture.ts`: a `test` that extends the gherkin `test` with a `slides` fixture
   (`click`, `fill`, `select`, `check`, `shot`, `heading`, `narrate`, `volatile`, `expectServerError`). It records only
   for `@slideshow` tests, settles the page before each shot, checks the 5xx signal, and resolves the slug from
   `spec-map.json`. Verify: `npx playwright test --list` lists the slideshow tests in the slideshow projects only.
-- [ ] 1.3 Split `apps/web/playwright.config.ts` into the `e2e`, `slides-light` and `slides-dark` projects, seed the
+- [x] 1.3 Split `apps/web/playwright.config.ts` into the `e2e`, `slides-light` and `slides-dark` projects, seed the
   colour mode, git-ignore `apps/web/slides-output/`, and add the `slides:publish` script. Verify: `--list` shows each
   existing test once, in `e2e`.
 
 ## 2. Publishing
 
-- [ ] 2.1 Add `apps/web/tests/slideshow/frame-compare.ts` (`framesLookSame` with volatile boxes), with a vitest unit
+- [x] 2.1 Add `apps/web/tests/slideshow/frame-compare.ts` (`framesLookSame` with volatile boxes), with a vitest unit
   test: anti-aliasing noise and a change inside a volatile box count as the same; a changed word or a different size
   do not.
-- [ ] 2.2 Add `apps/web/tests/slideshow/publish.mjs`: collect embedded ids, encode to WebP and compare in Chromium,
+- [x] 2.2 Add `apps/web/tests/slideshow/publish.mjs`: collect embedded ids, encode to WebP and compare in Chromium,
   keep same-looking frames, rewrite changed manifests, remove orphans, skip variants without `.passed`, and write
   `--summary`. Verify on a recorded run: a second publish of the same output reports every frame as kept.
-- [ ] 2.3 Add `packages/bundlemcp/tests/infrastructure/test_docs_slideshows.py`, with test names citing DOC-25.
+- [x] 2.3 Add `packages/bundlemcp/tests/infrastructure/test_docs_slideshows.py`, with test names citing DOC-25.
   Cases: an embed without both variants, a manifest naming a missing file, a manifest whose id is not in the scenario
   map, and an unembedded published slug, each checked against temporary trees as well as the real `docs/`. Verify:
   `uv run pytest -q packages/bundlemcp/tests/infrastructure/test_docs_slideshows.py`.

@@ -101,11 +101,13 @@ Failure signals, checked before every shot and at teardown:
 `node tests/slideshow/publish.mjs` (`npm run slides:publish`) does the following:
 
 1. Collects the slugs embedded in `docs/**/*.md` by `<SlideShow id="…" />`.
-2. For each embedded slug and theme whose recording has `.passed`, encodes every frame to WebP (quality 0.92)
-   in a headless Chromium page via `canvas.toBlob`.
+2. For each embedded slug and theme whose recording has `.passed`, encodes every frame to lossless WebP
+   in a headless Chromium page via `canvas.convertToBlob` (quality 1). A lossy encoding was tried first: it smears
+   light text on a dark background so much that an unchanged dark frame never compared as the same, and flat admin
+   screens are smaller lossless anyway.
 3. Compares each new frame with the published frame at the same entry index using the markoto rule. The two frames
    are the same size, and no 16×16 square, on four grids shifted by 8 px, holds 24 or more pixels whose channels moved
-   by more than 24. The new frame's volatile boxes are excluded from the comparison. A frame that looks the same keeps
+   by more than 24. The volatile boxes of both frames are excluded from the comparison. A frame that looks the same keeps
    the published file.
 4. Writes the manifest only when it changed beyond file names.
 5. Removes slugs that no page embeds and frames that no entry references.
@@ -202,7 +204,7 @@ mix edge cases into the happy path, which is exactly what a slideshow must not s
   publishing only from CI on `main`, so one machine type paints every published frame.
 - **[The slides pull request does not trigger CI]** → Documented in its body (D7). It changes only static files,
   which the docs build and the hermetic check (run by any later CI) cover.
-- **[The repository grows with screenshots]** → WebP at 0.92 for 1280×800 admin screens is roughly 40–80 KB a
+- **[The repository grows with screenshots]** → Lossless WebP of a 1280×800 admin screen is roughly 30–80 KB a
   frame, so four slideshows × two themes × about 10 frames is about 5 MB. Unchanged frames keep their bytes, so
   history grows only with real changes.
 - **[A caption claims something the screenshot does not yet show]** → `ready` and `expect` before every outcome
