@@ -16,6 +16,10 @@ API=https://gw.example.com/api/v1
 AUTH="Authorization: Bearer $SERVICE_KEY"
 ```
 
+Publishing a bundle through an endpoint and giving a script a key for it, recorded from the admin app:
+
+<SlideShow id="publish-a-bundle-through-an-endpoint" />
+
 ## URL
 
 Every endpoint is served at:

@@ -18,6 +18,8 @@
     "test:ui": "playwright test",
     "test:ui:record": "PW_VIDEO=1 playwright test && node tests/stage-recordings.mjs",
     "test:map": "node tests/gen-testmap.mjs",
+    "test:slides": "playwright test --project=slides-light --project=slides-dark",
+    "slides:publish": "node tests/slideshow/publish.mjs",
     "docs:screenshots": "playwright test --config playwright.docs.config.ts"
   },
   "dependencies": {

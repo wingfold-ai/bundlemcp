@@ -9,6 +9,10 @@ The Inspector page tries a server's tools without a separate MCP client: connect
 a tool's arguments and call it. Everything goes through the management API, so stored credentials never reach the
 browser and the server needs no CORS headers.
 
+Calling a tool in the Inspector, recorded from the admin app:
+
+<SlideShow id="call-a-tool-in-the-inspector" />
+
 ## Targets
 
 | Target | What it reaches | Credentials |

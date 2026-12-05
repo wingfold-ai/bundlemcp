@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "slug": "publish-a-bundle-through-an-endpoint",
+  "id": "E2E-48",
+  "title": "Publish a bundle through an endpoint and give a script a key for it (docs slideshow)",
+  "theme": "light",
+  "viewport": {
+    "w": 1280,
+    "h": 800
+  },
+  "entries": [
+    {
+      "kind": "chapter",
+      "text": "Create the endpoint"
+    },
+    {
+      "kind": "narration",
+      "text": "An endpoint is the URL a client connects to. It serves one bundle, and decides who may use it."
+    },
+    {
+      "kind": "approach",
+      "file": "01.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Name the endpoint; it becomes part of its URL",
+      "target": {
+        "x": 265,
+        "y": 542,
+        "w": 576,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "02.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Allow API keys",
+      "target": {
+        "x": 337,
+        "y": 671,
+        "w": 13,
+        "h": 13
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "03.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Click Create",
+      "target": {
+        "x": 265,
+        "y": 731,
+        "w": 111,
+        "h": 28
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "04.webp",
+      "path": "/bundles/assistant-tools",
+      "caption": "Open the new endpoint",
+      "target": {
+        "x": 277,
+        "y": 423,
+        "w": 80,
+        "h": 20
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "05.webp",
+      "path": "/endpoints/assistant",
+      "caption": "The endpoint's page shows the URL a client connects to.",
+      "highlights": [
+        {
+          "label": "Connection URL",
+          "x": 265,
+          "y": 129,
+          "w": 296,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "text": "Give a script a key"
+    },
+    {
+      "kind": "approach",
+      "file": "06.webp",
+      "path": "/api-keys",
+      "volatile": [
+        {
+          "x": 900,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "On the API keys page, name the key after who uses it",
+      "target": {
+        "x": 265,
+        "y": 251,
+        "w": 942,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "07.webp",
+      "path": "/api-keys",
+      "volatile": [
+        {
+          "x": 900,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Choose an endpoint key",
+      "target": {
+        "x": 265,
+        "y": 313,
+        "w": 942,
+        "h": 31
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "08.webp",
+      "path": "/api-keys",
+      "volatile": [
+        {
+          "x": 900,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Limit it to the new endpoint",
+      "target": {
+        "x": 579,
+        "y": 432,
+        "w": 13,
+        "h": 13
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "09.webp",
+      "path": "/api-keys",
+      "volatile": [
+        {
+          "x": 900,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Click Create",
+      "target": {
+        "x": 265,
+        "y": 480,
+        "w": 63,
+        "h": 32
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "10.webp",
+      "path": "/api-keys",
+      "volatile": [
+        {
+          "x": 912,
+          "y": 235,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 265,
+          "y": 121,
+          "w": 424,
+          "h": 28
+        },
+        {
+          "x": 398,
+          "y": 268,
+          "w": 140,
+          "h": 41
+        }
+      ],
+      "caption": "The key is shown once. Copy it now: a client sends it as a bearer token to the endpoint's URL.",
+      "highlights": [
+        {
+          "label": "Copy it now",
+          "x": 248,
+          "y": 76,
+          "w": 976,
+          "h": 90
+        }
+      ],
+      "hero": true
+    }
+  ]
+}

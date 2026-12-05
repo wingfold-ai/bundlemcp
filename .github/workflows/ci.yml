@@ -315,6 +315,17 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npx playwright test
+      - name: Keep the recorded docs slideshows
+        # Every run records the @slideshow tests' slideshows, passed or not
+        # (apps/web/tests/slideshow/README.md); publish-slides.yml turns a run
+        # on main into the slides pull request.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: slides-output
+          path: apps/web/slides-output
+          include-hidden-files: true
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

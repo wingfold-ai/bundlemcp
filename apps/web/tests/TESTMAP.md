@@ -48,6 +48,10 @@ Playwright test title, the recording filename, and this table.
 | E2E-40 | A refused member toggle keeps its error on the members card while a successful meta save shows none **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-12, UI-14 | `E2E-40__admin-ui__card-errors-independent.webm` |
 | E2E-41 | A bundle whose tools fail to load shows the load error at the top of the page **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-12 | `E2E-41__admin-ui__load-error-at-page-top.webm` |
 | E2E-42 | Renaming a bundle member without the acknowledgement shows the API's refusal on the danger zone card **(new)** | `tests/server-flow.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-12, UPS-5 | `E2E-42__admin-ui__upstream-rename-refusal-on-danger-card.webm` |
+| E2E-46 | Register an upstream server: check its URL, register it and see its tools (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`upstreams`](../../../openspec/specs/upstreams/spec.md) | UPS-2, UPS-11, UPS-17, DOC-23, DOC-27 | `E2E-46__upstreams__register-an-upstream-server.webm` |
+| E2E-47 | Compose a bundle: create it, add an upstream server and see its tools (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`bundles`](../../../openspec/specs/bundles/spec.md) | BND-6, BND-4, BND-12, DOC-23, DOC-27 | `E2E-47__bundles__compose-a-bundle.webm` |
+| E2E-48 | Publish a bundle through an endpoint and give a script a key for it (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`endpoints`](../../../openspec/specs/endpoints/spec.md) | EP-7, AUTH-23, DOC-23, DOC-27 | `E2E-48__endpoints__publish-a-bundle-through-an-endpoint.webm` |
+| E2E-49 | Call a tool in the Inspector and read its result (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-9, DOC-23, DOC-27 | `E2E-49__admin-ui__call-a-tool-in-the-inspector.webm` |
 
 ## Requirements referenced
 
@@ -106,3 +110,6 @@ Playwright test title, the recording filename, and this table.
 | UI-12 | `admin-ui` | On a detail page made of several cards, an action that fails SHALL show its error on the card whose action failed, whether the client-side validation or the … |
 | UI-14 | `admin-ui` | A form field or table row the admin has changed and not yet saved SHALL keep the admin's value when the data behind it is read from the gateway again, whatev… |
 | UPS-5 | `upstreams` | Renaming a server MUST be rejected while it is a member of any bundle (the name is baked into prefixed tool names), unless the rename request carries an expl… |
+| DOC-23 | `documentation` | An end-to-end test of the admin app MAY be marked as a slideshow by tagging it @slideshow. While a slideshow test runs, it SHALL record the task it drives as… |
+| DOC-27 | `documentation` | The guides for upstream servers, bundles, endpoints and the inspector SHALL each embed a slideshow of their main task, recorded by a slideshow test: register… |
+| AUTH-23 | `auth` | Keys SHALL carry a name, unique among all keys, an optional endpoint scope (list of endpoint ids; empty = all endpoints), and a kind: endpoint (can call scop… |
