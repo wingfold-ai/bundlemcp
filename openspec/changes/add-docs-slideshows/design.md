@@ -105,9 +105,9 @@ Failure signals, checked before every shot and at teardown:
    in a headless Chromium page via `canvas.convertToBlob` (quality 1). A lossy encoding was tried first: it smears
    light text on a dark background so much that an unchanged dark frame never compared as the same, and flat admin
    screens are smaller lossless anyway.
-3. Compares each new frame with the published frame at the same entry index using the markoto rule. The two frames
-   are the same size, and no 16×16 square, on four grids shifted by 8 px, holds 24 or more pixels whose channels moved
-   by more than 24. The volatile boxes of both frames are excluded from the comparison. A frame that looks the same keeps
+3. Compares each new frame with the published frame at the same entry index using the markoto rule. The two frames are
+   the same size, and no 16×16 square, on four grids shifted by 8 px, holds 24 or more pixels whose channels moved by
+   more than 24. The volatile boxes of both frames are excluded from the comparison. A frame that looks the same keeps
    the published file.
 4. Writes the manifest only when it changed beyond file names.
 5. Removes slugs that no page embeds and frames that no entry references.
