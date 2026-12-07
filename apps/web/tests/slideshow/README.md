@@ -82,7 +82,7 @@ test(testTitle("E2E-47"), { tag: SLIDESHOW_TAG }, async ({ page, steps, slides }
 | `slides.heading(text)` | nothing | a chapter heading |
 | `slides.narrate(text)` | nothing | prose before the next shot |
 | `slides.click(caption, locator, options?)` | waits for the target, clicks, waits for `ready` | an approach shot with the target; with `result`, an outcome shot |
-| `slides.fill(caption, locator, text, options?)` | the same, typing `text` | the same |
+| `slides.fill(caption, locator, text, options?)` | the same, typing `text` | the same, with `text` and the field's look, which the player types in (never a password field's) |
 | `slides.select(caption, locator, value, options?)` | the same, choosing `value` | the same |
 | `slides.check(caption, locator, options?)` | the same, checking a box | the same |
 | `slides.step(caption, action, options?)` | runs `action` | an outcome shot |
@@ -127,6 +127,8 @@ Captions, narration and headings are documentation for an operator:
 ```
 
 The player shows the recording in a browser frame with the page's address, a cursor gliding to each click, outlines
-on the highlights, and the caption, chapter and narration beside it. It has previous, play and next, the arrow keys, a
+on the highlights in the site's teal, and the caption, chapter and narration on the screenshot, at the bottom or, when
+that would cover what the step points at, at the top. The text types in while the cursor glides, and a fill step
+types its value into the field. It has previous, play and next, the arrow keys, a
 swipe, and a list of every step. It plays by itself while in view, never under reduced motion, and switches recordings
 with the site's theme.

@@ -76,11 +76,14 @@ scenario of the end-to-end scenario map, or when a published slideshow is embedd
 ### Requirement: DOC-26 The slideshow player
 A docs page SHALL embed a published slideshow by its slug. The player SHALL show, inside a browser frame whose address
 bar reads the shot's path, the current screenshot with a cursor that glides to the target of each approach shot and
-pulsing outlines with labels around the highlights of outcome shots, and beside it the current chapter, narration and
-caption as text. It SHALL offer previous, play / pause and next, a step count, the arrow keys and a horizontal swipe,
-and a list of every step that jumps to it. It SHALL show the variant of the reader's color scheme and switch when the
-reader switches the site's theme. It SHALL play by itself only while in view, stop at the last step, never play by
-itself when the reader prefers reduced motion, and stop playing for good once the reader uses a control.
+pulsing outlines with labels around the highlights of outcome shots, and on it the current chapter, narration and
+caption as text, placed at the top or the bottom so it covers less of the target and the highlights. The text SHALL
+type in, and the text a step fills into a field SHALL type into that field once the cursor has reached it, except a
+password field's, which is never recorded; under reduced motion both SHALL show at once. It SHALL offer
+previous, play / pause and next, a step count, the arrow keys and a horizontal swipe, and a list of every step that
+jumps to it. It SHALL show the variant of the reader's color scheme and switch when the reader switches the site's
+theme. It SHALL play by itself only while in view, stop at the last step, never play by itself when the reader prefers
+reduced motion, and stop playing for good once the reader uses a control.
 
 #### Scenario: The player follows the site's theme
 - **WHEN** a reader switches the documentation site from light to dark on a page with a slideshow

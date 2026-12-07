@@ -29,10 +29,26 @@ type Shot = {
   volatile?: Box[];
 };
 
+/**
+ * What a fill step types, and where: the field's inner box (inside its border) with the look of
+ * its text, so the player can type the same text onto the screenshot taken before the fill.
+ */
+export type Typing = {
+  text: string;
+  box: Box;
+  font: { family: string; size: number; weight: string };
+  color: string;
+  /** The field's own background, or the first opaque one behind it; it hides the placeholder. */
+  background: string;
+  padding: { left: number; top: number };
+  /** A textarea starts at the top; an input is centred vertically. */
+  multiline: boolean;
+};
+
 export type Entry =
   | { kind: "chapter"; text: string }
   | { kind: "narration"; text: string }
-  | (Shot & { kind: "approach"; target: Box })
+  | (Shot & { kind: "approach"; target: Box; typing?: Typing })
   | (Shot & { kind: "outcome"; highlights?: Highlight[]; hero?: true });
 
 export type Manifest = {
@@ -88,7 +104,7 @@ export class Recording {
     return file;
   }
 
-  approach(shot: Shot & { target: Box }): void {
+  approach(shot: Shot & { target: Box; typing?: Typing }): void {
     this.entries.push({ kind: "approach", ...shot });
   }
 

@@ -135,9 +135,15 @@ The comparison is a pure function over two RGBA arrays, `framesLookSame`. It liv
   does.
 - **Display.** A browser frame with dots and an address bar (markoto's FlowFrame), the screenshot with highlights,
   and a cursor (an SVG arrow) that glides with a CSS transition to the centre of each approach target. A ring pulse
-  plays at the target.
-- **Text and controls.** Caption, chapter and narration in an `aria-live` region. Previous / play / next and a step
-  count. Arrow keys when focused and swipe on the frame. A step list where each step jumps to itself.
+  plays at the target. Highlights, the ring and the labels use the site's teal (`--vp-c-brand-1`).
+- **Text and controls.** Caption, chapter and narration in an `aria-live` panel on the screenshot, as in a video's
+  subtitles. It sits at the bottom unless that covers more of the click target or the highlights than the top would
+  (`captionSide`, the target weighing four times a highlight), and its type scales with the frame (container query
+  units). The text types in while the cursor glides; a fill step then types its value into the field, drawn over the
+  screenshot in the field's recorded font, colour and background with a blinking caret. Under reduced motion both show
+  at once, and autoplay waits for the typing to finish. Password fields record no value. Previous / play / next and a
+  step count below the frame. Arrow keys when focused and swipe on the frame. A step list where each step jumps to
+  itself.
 - **Playback.** Autoplay via `IntersectionObserver` at 50% visibility, never under `prefers-reduced-motion`, and held
   for good after any control is used.
 - **Fallback.** The component renders on the client only (`ClientOnly`). A missing manifest shows "This walkthrough

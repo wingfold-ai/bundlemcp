@@ -6,7 +6,18 @@
 // key or swipe stops that for good.
 import { useData, withBase } from "vitepress";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { type SlideBox, type SlideManifest, dwell, slideSteps } from "./slideshow-steps";
+import {
+  FIELD_TYPE_MS,
+  GLIDE_MS,
+  type SlideBox,
+  type SlideManifest,
+  type SlideTyping,
+  TEXT_TYPE_MS,
+  captionSide,
+  dwell,
+  slideSteps,
+  typingTime,
+} from "./slideshow-steps";
 
 const props = defineProps<{ id: string }>();
 
@@ -40,12 +51,66 @@ watch(theme, load);
 
 const step = computed(() => steps.value[index.value]);
 const view = computed(() => manifest.value?.viewport ?? { w: 1280, h: 800 });
+const side = computed(() => (step.value ? captionSide(step.value, view.value) : "bottom"));
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 const boxStyle = (b: SlideBox) => ({
   left: pct(b.x, view.value.w),
   top: pct(b.y, view.value.h),
   width: pct(b.w, view.value.w),
   height: pct(b.h, view.value.h),
+});
+
+// Time since the step appeared, which decides how much has typed in. Infinity shows it all:
+// before the first frame, once typing is done, and always under reduced motion.
+const elapsed = ref(Number.POSITIVE_INFINITY);
+let frame: number | undefined;
+function typeIn(): void {
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  frame = undefined;
+  const current = step.value;
+  if (reduced.value || !current || typeof requestAnimationFrame === "undefined") {
+    elapsed.value = Number.POSITIVE_INFINITY;
+    return;
+  }
+  const total = typingTime(current);
+  const start = performance.now();
+  const tick = (now: number) => {
+    elapsed.value = now - start;
+    if (elapsed.value < total) frame = requestAnimationFrame(tick);
+    else elapsed.value = Number.POSITIVE_INFINITY;
+  };
+  elapsed.value = 0;
+  frame = requestAnimationFrame(tick);
+}
+watch(index, typeIn);
+
+// The narration types in first, then the caption.
+const typedChars = computed(() => Math.floor(elapsed.value / TEXT_TYPE_MS));
+const narrationShown = computed(() => step.value?.narration?.slice(0, typedChars.value) ?? "");
+const captionShown = computed(() => {
+  const current = step.value;
+  if (!current) return "";
+  const before = current.narration ? current.narration.length + 1 : 0;
+  return current.caption.slice(0, Math.max(0, typedChars.value - before));
+});
+
+// A field's text types in once the cursor has arrived at it.
+const fieldStarted = computed(() => elapsed.value >= GLIDE_MS);
+const fieldShown = computed(() => {
+  const text = step.value?.typing?.text ?? "";
+  return text.slice(0, Math.max(0, Math.floor((elapsed.value - GLIDE_MS) / FIELD_TYPE_MS)));
+});
+// Sizes recorded in screen pixels, scaled with the frame (the screen is the size container).
+const cqi = (value: number) => `${(value / view.value.w) * 100}cqi`;
+const fieldStyle = (t: SlideTyping) => ({
+  ...boxStyle(t.box),
+  background: t.background,
+  color: t.color,
+  fontFamily: t.font.family,
+  fontWeight: t.font.weight,
+  fontSize: cqi(t.font.size),
+  paddingLeft: cqi(t.padding.left),
+  paddingTop: t.multiline ? cqi(t.padding.top) : 0,
 });
 
 // The cursor stays where it was until the next click target, so it glides there.
@@ -75,7 +140,7 @@ function schedule(): void {
   timer = setTimeout(() => {
     index.value++;
     schedule();
-  }, dwell(current));
+  }, typingTime(current) + dwell(current));
 }
 watch(playing, schedule);
 
@@ -126,6 +191,7 @@ let observer: IntersectionObserver | undefined;
 onMounted(async () => {
   reduced.value = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   await load();
+  typeIn();
   if (reduced.value || typeof IntersectionObserver === "undefined" || !root.value) return;
   observer = new IntersectionObserver(
     ([entry]) => {
@@ -138,6 +204,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   observer?.disconnect();
   clearTimeout(timer);
+  if (frame !== undefined) cancelAnimationFrame(frame);
 });
 </script>
 
@@ -175,6 +242,15 @@ onBeforeUnmount(() => {
             <em>{{ h.label }}</em>
           </span>
           <span
+            v-if="step.typing && fieldStarted"
+            :key="`field-${index}`"
+            class="slides__field"
+            :class="{ 'slides__field--multiline': step.typing.multiline }"
+            :style="fieldStyle(step.typing)"
+            aria-hidden="true"
+            ><span>{{ fieldShown }}</span><i class="slides__caret"
+          /></span>
+          <span
             v-if="step.target"
             :key="`ring-${index}`"
             class="slides__ring"
@@ -191,14 +267,23 @@ onBeforeUnmount(() => {
           >
             <path d="M4 2 L4 19 L8.5 14.5 L11.5 21.5 L14.5 20.2 L11.6 13.4 L18 13.4 Z" />
           </svg>
+          <figcaption class="slides__text" :class="`slides__text--${side}`" aria-live="polite">
+            <p v-if="step.chapter" class="slides__chapter">{{ step.chapter }}</p>
+            <!-- The full text holds the panel's size and is what a screen reader reads; the typed
+                 text is drawn over it. -->
+            <p v-if="step.narration" class="slides__narration">
+              <span class="slides__full">{{ step.narration }}</span>
+              <span class="slides__typed" aria-hidden="true">{{ narrationShown }}</span>
+            </p>
+            <p class="slides__caption">
+              <span class="slides__full">{{ step.caption }}</span>
+              <span class="slides__typed" aria-hidden="true">{{ captionShown }}</span>
+            </p>
+          </figcaption>
         </div>
       </div>
 
-      <figcaption class="slides__text" aria-live="polite">
-        <p v-if="step.chapter" class="slides__chapter">{{ step.chapter }}</p>
-        <p v-if="step.narration" class="slides__narration">{{ step.narration }}</p>
-        <p class="slides__caption">{{ step.caption }}</p>
-        <div class="slides__controls">
+      <div class="slides__controls">
           <button type="button" aria-label="Previous step" :disabled="index === 0" @click="go(index - 1)">
             ‹
           </button>
@@ -215,8 +300,7 @@ onBeforeUnmount(() => {
             ›
           </button>
           <span class="slides__count">{{ index + 1 }} / {{ steps.length }}</span>
-        </div>
-      </figcaption>
+      </div>
 
       <details class="slides__all">
         <summary>All steps</summary>
@@ -232,7 +316,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .slides {
-  --slides-accent: #f08a24;
+  /* The theme's teal: the darker one on light screenshots, the lighter one on dark. */
+  --slides-accent: var(--vp-c-brand-1);
   margin: 24px 0 32px;
   outline: none;
 }
@@ -318,7 +403,7 @@ onBeforeUnmount(() => {
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--slides-accent);
-  color: #1b1b1f;
+  color: var(--vp-c-bg);
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
@@ -377,7 +462,8 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .slides__highlight,
-  .slides__ring {
+  .slides__ring,
+  .slides__caret {
     animation: none;
   }
   .slides__ring {
@@ -388,29 +474,109 @@ onBeforeUnmount(() => {
   }
 }
 
+/* The caption sits on the screenshot; its type scales with the frame, not the page. */
+.slides__screen {
+  container-type: inline-size;
+}
+
 .slides__text {
-  padding: 14px 4px 0;
+  position: absolute;
+  left: 2.5%;
+  right: 2.5%;
+  max-height: 30%;
+  overflow: hidden;
+  padding: clamp(6px, 1.4cqi, 14px) clamp(8px, 1.8cqi, 18px);
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 3px solid var(--slides-accent);
+  background: color-mix(in srgb, var(--vp-c-bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--vp-shadow-2);
+  color: var(--vp-c-text-1);
+  font-size: clamp(14px, 2.2cqi, 22px);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.slides__text--bottom {
+  bottom: 3%;
+}
+
+.slides__text--top {
+  top: 3%;
 }
 
 .slides__text p {
-  margin: 0 0 6px;
+  margin: 0;
+  /* VitePress sets a fixed paragraph line height for body text; this one scales with the type. */
+  line-height: 1.4;
+}
+
+.slides__text p + p {
+  margin-top: 0.3em;
+}
+
+.slides__narration,
+.slides__caption {
+  display: grid;
+}
+
+.slides__full,
+.slides__typed {
+  grid-area: 1 / 1;
+}
+
+.slides__full {
+  color: transparent;
+}
+
+.slides__field {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.slides__field--multiline {
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+
+.slides__caret {
+  width: 1px;
+  height: 1.2em;
+  margin-left: 1px;
+  background: currentColor;
+  animation: slides-blink 1s steps(1) infinite;
+}
+
+@keyframes slides-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .slides__chapter {
+  color: var(--slides-accent);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .slides__narration {
   color: var(--vp-c-text-2);
+  font-size: 0.9em;
 }
 
 .slides__caption {
-  min-height: 3em;
-  font-size: 16px;
+  font-weight: 500;
 }
 
 .slides__controls {
+  margin-top: 12px;
   display: flex;
   align-items: center;
   gap: 8px;

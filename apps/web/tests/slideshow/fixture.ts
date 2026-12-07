@@ -21,7 +21,15 @@ import { join } from "node:path";
 import { GATEWAY_URL } from "../flows";
 import { test as gherkinTest, expect } from "../gherkin";
 import { scenario } from "../spec-map";
-import { type Box, type Highlight, Recording, SLIDES_OUTPUT, type Theme, stablePath } from "./recorder";
+import {
+  type Box,
+  type Highlight,
+  Recording,
+  SLIDES_OUTPUT,
+  type Theme,
+  type Typing,
+  stablePath,
+} from "./recorder";
 
 export { expect };
 export { and, given, then, when } from "../gherkin";
@@ -74,6 +82,44 @@ async function boxOfLocator(locator: Locator, what: string): Promise<Box> {
   const box = await locator.first().boundingBox();
   if (!box) throw new Error(`[slides] ${what}: not on screen (${String(locator)})`);
   return boxOf(box);
+}
+
+/**
+ * How `text` would look typed into `field`, for the player to replay: nothing for an element
+ * that is not a text field, and nothing for a password field, whose value must never be published.
+ */
+async function typingOf(field: Locator, text: string): Promise<Typing | undefined> {
+  const look = await field.first().evaluate((element) => {
+    const isInput = element instanceof HTMLInputElement;
+    if (!(isInput || element instanceof HTMLTextAreaElement)) return null;
+    if (isInput && element.type === "password") return null;
+    const style = getComputedStyle(element);
+    const px = (value: string) => Number.parseFloat(value) || 0;
+    // A field may draw no background of its own; the first opaque one behind it shows instead.
+    const clear = /^transparent$|,\s*0\)$|\/\s*0\)$/;
+    let background = "rgba(0, 0, 0, 0)";
+    for (let node: Element | null = element; node && clear.test(background); node = node.parentElement) {
+      background = getComputedStyle(node).backgroundColor;
+    }
+    const rect = element.getBoundingClientRect();
+    const left = px(style.borderLeftWidth);
+    const top = px(style.borderTopWidth);
+    return {
+      box: {
+        x: rect.x + left,
+        y: rect.y + top,
+        width: rect.width - left - px(style.borderRightWidth),
+        height: rect.height - top - px(style.borderBottomWidth),
+      },
+      font: { family: style.fontFamily, size: px(style.fontSize), weight: style.fontWeight },
+      color: style.color,
+      background,
+      padding: { left: px(style.paddingLeft), top: px(style.paddingTop) },
+      multiline: !isInput,
+    };
+  });
+  if (!look) return undefined;
+  return { text, ...look, box: boxOf(look.box) };
 }
 
 /** Waits until the screen is still: requests done, fonts and visible images loaded. */
@@ -186,7 +232,7 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
       });
     }
 
-    async function approach(caption: string, target: Locator): Promise<void> {
+    async function approach(caption: string, target: Locator, typed?: string): Promise<void> {
       await expect(target.first(), caption).toBeVisible();
       if (!recording) return;
       // Let late content land first: scrolling while a card above still grows would put the
@@ -195,7 +241,13 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
       // To the middle, where no sticky header or footer can cover it.
       await target.first().evaluate((element) => element.scrollIntoView({ block: "center" }));
       const box = await boxOfLocator(target, caption);
-      recording.approach({ ...(await capture(caption)), caption, target: box });
+      const typing = typed === undefined ? undefined : await typingOf(target, typed);
+      recording.approach({
+        ...(await capture(caption)),
+        caption,
+        target: box,
+        ...(typing ? { typing } : {}),
+      });
     }
 
     async function act(
@@ -203,8 +255,9 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
       target: Locator,
       action: () => Promise<void>,
       options: ActionOptions,
+      typed?: string,
     ): Promise<void> {
-      await approach(caption, target);
+      await approach(caption, target, typed);
       await action();
       if (options.ready) await expect(options.ready.first()).toBeVisible();
       if (options.result) await outcome(options.result, options);
@@ -224,7 +277,7 @@ export const test = gherkinTest.extend<{ slides: Slides }>({
       click: (caption, target, options = {}) =>
         act(caption, target, () => target.first().click(), options),
       fill: (caption, target, text, options = {}) =>
-        act(caption, target, () => target.first().fill(text), options),
+        act(caption, target, () => target.first().fill(text), options, text),
       select: (caption, target, value, options = {}) =>
         act(caption, target, async () => void (await target.first().selectOption(value)), options),
       check: (caption, target, options = {}) =>
