@@ -139,11 +139,11 @@ jobs:
         run: python3 tools/check_docs_repository_links.py
         env:
           DOCS_REPOSITORY_PUBLIC: ${{ vars.DOCS_REPOSITORY_PUBLIC }}
-      - name: Site stays within the hosting quota (DOC-6, 9.6 MB of a 10 MB plan)
+      - name: Site stays within the size guard (DOC-6, 100 MB of Pages' 1 GB)
         run: |
           size=$(du -sb docs/.vitepress/dist | cut -f1)
-          echo "Site size: $size bytes (limit 9600000)"
-          test "$size" -le 9600000
+          echo "Site size: $size bytes (limit 100000000)"
+          test "$size" -le 100000000
 
   diagrams:
     runs-on: ubuntu-latest
