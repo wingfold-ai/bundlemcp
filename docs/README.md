@@ -23,40 +23,33 @@ and change in the same PR as the behaviour they describe (DOC-5).
 ### Publishing
 
 `.github/workflows/publish-docs.yml` builds the site on every push to `main` that touches `docs/` (or when run by hand
-from the **Actions** tab) and uploads it by FTP to Infomaniak web hosting (DOC-6). The upload is incremental: the action
-keeps `.ftp-deploy-sync-state.json` on the server, sends only changed files, and removes only files it uploaded itself.
-The hosting quota is 10 MB, so CI fails any build over 9.6 MB. `public/.htaccess` is copied into the site: it redirects
-HTTP to HTTPS and serves `/guide/quickstart` from `guide/quickstart.html`, because the site uses clean URLs.
+from the **Actions** tab) and deploys it to GitHub Pages, which serves it at `https://bundlemcp.dev` (DOC-6). Pages
+redirects HTTP to HTTPS and `www.bundlemcp.dev` to `bundlemcp.dev`, serves `/guide/quickstart` from
+`guide/quickstart.html`, and answers unknown paths with `404.html`. CI fails any build over 100 MB, a guard against an
+accidental large file far below Pages' 1 GB.
 
 One-time setup:
 
-1. **Infomaniak Manager** → the web hosting → **FTP / SSH**: create an FTP account and note the hostname. In **Web
-   FTP**, check which folder the site is served from. Enable SSL once DNS points at the hosting; Starter has no IPv6, so
-   remove any `AAAA` records first.
-2. **GitHub → Settings → Secrets and variables → Actions**, repository level:
+1. **GitHub → Settings → Pages**: set **Source** to **GitHub Actions**, run the workflow once, then enter
+   `bundlemcp.dev` as the **Custom domain** and, once the certificate is issued, tick **Enforce HTTPS**.
+2. **DNS** (at Infomaniak): `bundlemcp.dev` has GitHub's `A` records (`185.199.108.153` to `185.199.111.153`) and
+   `AAAA` records (`2606:50c0:8000::153` to `2606:50c0:8003::153`); `www.bundlemcp.dev` is a `CNAME` to
+   `wingfold-ai.github.io`.
+3. **GitHub → Settings → Secrets and variables → Actions**, repository level:
 
    | Kind | Name | Value |
    |---|---|---|
-   | Secret | `INFOMANIAK_FTP_SERVER` | FTP hostname (or IP) |
-   | Secret | `INFOMANIAK_FTP_USERNAME` | FTP account |
-   | Secret | `INFOMANIAK_FTP_PASSWORD` | FTP password |
-   | Variable | `INFOMANIAK_FTP_SERVER_DIR` | served folder ending in `/` (default `./`) |
-   | Variable | `INFOMANIAK_FTP_PROTOCOL` | `ftps` (default), or `ftp` if refused |
    | Variable | `DOCS_PLAUSIBLE_SCRIPT_URL` | optional: Plausible script URL; unset, no analytics are loaded |
    | Variable | `DOCS_REPOSITORY_PUBLIC` | `true` once the source repository is public; otherwise no repository links |
-   | Secret | `DOCS_AUTH_USER` | optional: username that the published site asks for |
-   | Secret | `DOCS_AUTH_PASSWORD` | optional: its password |
-
-   With both auth secrets set, the next publish puts the site behind a password prompt
-   (`.vitepress/basic-auth.htaccess`); delete them and publish again to make it public.
 
    Until `DOCS_REPOSITORY_PUBLIC` is `true`, the build leaves out every link into the repository: the GitHub icon,
    "Edit this page", the home page's GitHub button, and links in pages and in requirement texts, which keep their
    text. The quickstart, the home page and the deployment page show a `<RepositoryNotice />` instead.
    `tools/check_docs_repository_links.py` checks both builds in CI. Set the variable and publish again to show them.
 
-   The site's address is `https://bundlemcp.dev`. The hosting also serves `bundlemcp.com` and both `www` names, and
-   `public/.htaccess` redirects each of them, with the path, to `https://bundlemcp.dev` (301).
+   `bundlemcp.com` and `www.bundlemcp.com` stay on the Infomaniak web hosting, where the site was served before. The
+   `.htaccess` left there redirects every host name other than `bundlemcp.dev`, with the path, to
+   `https://bundlemcp.dev` (301). Leave those files in place while the domain should keep redirecting.
 
    The build also writes `sitemap.xml`, listing every page under `https://bundlemcp.dev`, and `public/robots.txt`
    points crawlers to it; `tools/check_docs_sitemap.py` checks both in CI. Each page's date, on the page and in the
