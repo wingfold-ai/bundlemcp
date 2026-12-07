@@ -24,7 +24,7 @@
       "caption": "Choose to inspect a registered upstream server",
       "target": {
         "x": 265,
-        "y": 181,
+        "y": 161,
         "w": 13,
         "h": 13
       }
@@ -36,9 +36,9 @@
       "caption": "Pick the server",
       "target": {
         "x": 265,
-        "y": 229,
+        "y": 209,
         "w": 942,
-        "h": 31
+        "h": 28
       }
     },
     {
@@ -48,8 +48,8 @@
       "caption": "Click Connect",
       "target": {
         "x": 265,
-        "y": 272,
-        "w": 74,
+        "y": 249,
+        "w": 72,
         "h": 32
       }
     },
@@ -59,14 +59,14 @@
       "path": "/inspector",
       "volatile": [
         {
-          "x": 391,
-          "y": 442,
-          "w": 816,
+          "x": 385,
+          "y": 419,
+          "w": 823,
           "h": 20
         },
         {
           "x": 265,
-          "y": 520,
+          "y": 497,
           "w": 254,
           "h": 28
         }
@@ -76,7 +76,7 @@
         {
           "label": "Tools",
           "x": 265,
-          "y": 548,
+          "y": 525,
           "w": 254,
           "h": 144
         }
@@ -92,14 +92,14 @@
       "path": "/inspector",
       "volatile": [
         {
-          "x": 391,
-          "y": 442,
-          "w": 816,
+          "x": 385,
+          "y": 419,
+          "w": 823,
           "h": 20
         },
         {
           "x": 265,
-          "y": 520,
+          "y": 497,
           "w": 254,
           "h": 28
         }
@@ -107,7 +107,7 @@
       "caption": "Choose a tool",
       "target": {
         "x": 265,
-        "y": 548,
+        "y": 525,
         "w": 254,
         "h": 36
       }
@@ -118,14 +118,14 @@
       "path": "/inspector",
       "volatile": [
         {
-          "x": 391,
-          "y": 442,
-          "w": 816,
+          "x": 385,
+          "y": 419,
+          "w": 823,
           "h": 20
         },
         {
           "x": 265,
-          "y": 520,
+          "y": 497,
           "w": 254,
           "h": 28
         }
@@ -133,9 +133,30 @@
       "caption": "Fill in its arguments; the form follows the tool's input schema",
       "target": {
         "x": 569,
-        "y": 664,
+        "y": 641,
         "w": 638,
         "h": 30
+      },
+      "typing": {
+        "text": "Hello from the docs",
+        "box": {
+          "x": 570,
+          "y": 642,
+          "w": 636,
+          "h": 28
+        },
+        "font": {
+          "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "size": 14,
+          "weight": "400"
+        },
+        "color": "rgb(223, 223, 214)",
+        "background": "rgb(27, 27, 31)",
+        "padding": {
+          "left": 8,
+          "top": 4
+        },
+        "multiline": false
       }
     },
     {
@@ -144,14 +165,14 @@
       "path": "/inspector",
       "volatile": [
         {
-          "x": 391,
-          "y": 442,
-          "w": 816,
+          "x": 385,
+          "y": 419,
+          "w": 823,
           "h": 20
         },
         {
           "x": 265,
-          "y": 520,
+          "y": 497,
           "w": 254,
           "h": 28
         }
@@ -159,8 +180,8 @@
       "caption": "Click Call",
       "target": {
         "x": 569,
-        "y": 706,
-        "w": 79,
+        "y": 683,
+        "w": 78,
         "h": 32
       }
     },
@@ -170,9 +191,9 @@
       "path": "/inspector",
       "volatile": [
         {
-          "x": 391,
+          "x": 385,
           "y": 120,
-          "w": 816,
+          "w": 823,
           "h": 20
         },
         {
@@ -182,10 +203,10 @@
           "h": 28
         },
         {
-          "x": 629,
-          "y": 428,
-          "w": 39,
-          "h": 19
+          "x": 627,
+          "y": 430,
+          "w": 30,
+          "h": 16
         },
         {
           "x": 569,

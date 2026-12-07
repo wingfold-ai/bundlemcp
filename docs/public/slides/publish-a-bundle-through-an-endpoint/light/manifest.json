@@ -24,9 +24,30 @@
       "caption": "Name the endpoint; it becomes part of its URL",
       "target": {
         "x": 265,
-        "y": 542,
+        "y": 545,
         "w": 576,
         "h": 30
+      },
+      "typing": {
+        "text": "assistant",
+        "box": {
+          "x": 266,
+          "y": 546,
+          "w": 574,
+          "h": 28
+        },
+        "font": {
+          "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "size": 14,
+          "weight": "400"
+        },
+        "color": "oklch(0.37 0.013 285.805)",
+        "background": "rgb(255, 255, 255)",
+        "padding": {
+          "left": 8,
+          "top": 4
+        },
+        "multiline": false
       }
     },
     {
@@ -35,7 +56,7 @@
       "path": "/bundles/assistant-tools",
       "caption": "Allow API keys",
       "target": {
-        "x": 337,
+        "x": 333,
         "y": 671,
         "w": 13,
         "h": 13
@@ -49,7 +70,7 @@
       "target": {
         "x": 265,
         "y": 731,
-        "w": 111,
+        "w": 105,
         "h": 28
       }
     },
@@ -60,8 +81,8 @@
       "caption": "Open the new endpoint",
       "target": {
         "x": 277,
-        "y": 423,
-        "w": 80,
+        "y": 426,
+        "w": 77,
         "h": 20
       }
     },
@@ -90,18 +111,45 @@
       "path": "/api-keys",
       "volatile": [
         {
-          "x": 900,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 933,
+          "y": 123,
+          "w": 111,
+          "h": 16
+        },
+        {
+          "x": 933,
+          "y": 164,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "On the API keys page, name the key after who uses it",
       "target": {
         "x": 265,
-        "y": 251,
+        "y": 292,
         "w": 942,
         "h": 30
+      },
+      "typing": {
+        "text": "assistant-script",
+        "box": {
+          "x": 266,
+          "y": 293,
+          "w": 940,
+          "h": 28
+        },
+        "font": {
+          "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "size": 14,
+          "weight": "400"
+        },
+        "color": "oklch(0.37 0.013 285.805)",
+        "background": "rgb(255, 255, 255)",
+        "padding": {
+          "left": 8,
+          "top": 4
+        },
+        "multiline": false
       }
     },
     {
@@ -110,18 +158,24 @@
       "path": "/api-keys",
       "volatile": [
         {
-          "x": 900,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 933,
+          "y": 123,
+          "w": 111,
+          "h": 16
+        },
+        {
+          "x": 933,
+          "y": 164,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Choose an endpoint key",
       "target": {
         "x": 265,
-        "y": 313,
+        "y": 354,
         "w": 942,
-        "h": 31
+        "h": 28
       }
     },
     {
@@ -130,16 +184,22 @@
       "path": "/api-keys",
       "volatile": [
         {
-          "x": 900,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 933,
+          "y": 123,
+          "w": 111,
+          "h": 16
+        },
+        {
+          "x": 933,
+          "y": 164,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Limit it to the new endpoint",
       "target": {
-        "x": 579,
-        "y": 432,
+        "x": 667,
+        "y": 470,
         "w": 13,
         "h": 13
       }
@@ -150,17 +210,23 @@
       "path": "/api-keys",
       "volatile": [
         {
-          "x": 900,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 933,
+          "y": 123,
+          "w": 111,
+          "h": 16
+        },
+        {
+          "x": 933,
+          "y": 164,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Click Create",
       "target": {
         "x": 265,
-        "y": 480,
-        "w": 63,
+        "y": 518,
+        "w": 62,
         "h": 32
       }
     },
@@ -170,10 +236,16 @@
       "path": "/api-keys",
       "volatile": [
         {
-          "x": 912,
-          "y": 235,
-          "w": 113,
-          "h": 19
+          "x": 938,
+          "y": 237,
+          "w": 111,
+          "h": 16
+        },
+        {
+          "x": 938,
+          "y": 278,
+          "w": 111,
+          "h": 16
         },
         {
           "x": 265,
@@ -182,9 +254,9 @@
           "h": 28
         },
         {
-          "x": 398,
-          "y": 268,
-          "w": 140,
+          "x": 469,
+          "y": 309,
+          "w": 132,
           "h": 41
         }
       ],
