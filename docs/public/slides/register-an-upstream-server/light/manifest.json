@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "slug": "register-an-upstream-server",
+  "id": "E2E-46",
+  "title": "Register an upstream server: check its URL, register it and see its tools (docs slideshow)",
+  "theme": "light",
+  "viewport": {
+    "w": 1280,
+    "h": 800
+  },
+  "entries": [
+    {
+      "kind": "chapter",
+      "text": "Register an upstream server"
+    },
+    {
+      "kind": "narration",
+      "text": "An upstream server is an MCP server bundlemcp forwards calls to. Register it once; every bundle can then use it."
+    },
+    {
+      "kind": "approach",
+      "file": "01.webp",
+      "path": "/upstreams",
+      "volatile": [
+        {
+          "x": 1340,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 163,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 220,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Enter the server's MCP address",
+      "target": {
+        "x": 265,
+        "y": 423,
+        "w": 576,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "02.webp",
+      "path": "/upstreams",
+      "volatile": [
+        {
+          "x": 1340,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 163,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 220,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Click Check to connect to it before registering",
+      "target": {
+        "x": 849,
+        "y": 423,
+        "w": 54,
+        "h": 30
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "03.webp",
+      "path": "/upstreams",
+      "volatile": [
+        {
+          "x": 1340,
+          "y": 121,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 163,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 220,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "bundlemcp connected and shows what the server offers, and whether it needs credentials.",
+      "highlights": [
+        {
+          "label": "Inspection",
+          "x": 265,
+          "y": 509,
+          "w": 638,
+          "h": 50
+        }
+      ]
+    },
+    {
+      "kind": "approach",
+      "file": "04.webp",
+      "path": "/upstreams",
+      "volatile": [
+        {
+          "x": 1340,
+          "y": -89,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": -47,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": 10,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Give it a short name; tools are presented as name__tool",
+      "target": {
+        "x": 265,
+        "y": 385,
+        "w": 313,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "05.webp",
+      "path": "/upstreams",
+      "volatile": [
+        {
+          "x": 1340,
+          "y": -225,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": -183,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1340,
+          "y": -126,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "Click Register",
+      "target": {
+        "x": 265,
+        "y": 731,
+        "w": 57,
+        "h": 28
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "06.webp",
+      "path": "/upstreams/toolbox",
+      "volatile": [
+        {
+          "x": 1069,
+          "y": 660,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1069,
+          "y": 697,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1069,
+          "y": 734,
+          "w": 113,
+          "h": 19
+        },
+        {
+          "x": 1069,
+          "y": 771,
+          "w": 113,
+          "h": 19
+        }
+      ],
+      "caption": "bundlemcp discovers the server's tools by itself. Refresh tools fetches them again after the server changes.",
+      "highlights": [
+        {
+          "label": "Discovered tools",
+          "x": 265,
+          "y": 615,
+          "w": 942,
+          "h": 185
+        }
+      ],
+      "hero": true
+    }
+  ]
+}

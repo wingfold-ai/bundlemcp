@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "slug": "call-a-tool-in-the-inspector",
+  "id": "E2E-49",
+  "title": "Call a tool in the Inspector and read its result (docs slideshow)",
+  "theme": "dark",
+  "viewport": {
+    "w": 1280,
+    "h": 800
+  },
+  "entries": [
+    {
+      "kind": "chapter",
+      "text": "Connect to a server"
+    },
+    {
+      "kind": "narration",
+      "text": "The Inspector calls a server's tools by hand, to see what a client would get back."
+    },
+    {
+      "kind": "approach",
+      "file": "01.webp",
+      "path": "/inspector",
+      "caption": "Choose to inspect a registered upstream server",
+      "target": {
+        "x": 265,
+        "y": 181,
+        "w": 13,
+        "h": 13
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "01.webp",
+      "path": "/inspector",
+      "caption": "Pick the server",
+      "target": {
+        "x": 265,
+        "y": 229,
+        "w": 942,
+        "h": 31
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "02.webp",
+      "path": "/inspector",
+      "caption": "Click Connect",
+      "target": {
+        "x": 265,
+        "y": 272,
+        "w": 74,
+        "h": 32
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "03.webp",
+      "path": "/inspector",
+      "volatile": [
+        {
+          "x": 391,
+          "y": 442,
+          "w": 816,
+          "h": 20
+        },
+        {
+          "x": 265,
+          "y": 520,
+          "w": 254,
+          "h": 28
+        }
+      ],
+      "caption": "The Inspector shows the server's name, protocol version and capabilities, and lists its tools.",
+      "highlights": [
+        {
+          "label": "Tools",
+          "x": 265,
+          "y": 548,
+          "w": 254,
+          "h": 144
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "text": "Call a tool"
+    },
+    {
+      "kind": "approach",
+      "file": "03.webp",
+      "path": "/inspector",
+      "volatile": [
+        {
+          "x": 391,
+          "y": 442,
+          "w": 816,
+          "h": 20
+        },
+        {
+          "x": 265,
+          "y": 520,
+          "w": 254,
+          "h": 28
+        }
+      ],
+      "caption": "Choose a tool",
+      "target": {
+        "x": 265,
+        "y": 548,
+        "w": 254,
+        "h": 36
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "04.webp",
+      "path": "/inspector",
+      "volatile": [
+        {
+          "x": 391,
+          "y": 442,
+          "w": 816,
+          "h": 20
+        },
+        {
+          "x": 265,
+          "y": 520,
+          "w": 254,
+          "h": 28
+        }
+      ],
+      "caption": "Fill in its arguments; the form follows the tool's input schema",
+      "target": {
+        "x": 569,
+        "y": 664,
+        "w": 638,
+        "h": 30
+      }
+    },
+    {
+      "kind": "approach",
+      "file": "05.webp",
+      "path": "/inspector",
+      "volatile": [
+        {
+          "x": 391,
+          "y": 442,
+          "w": 816,
+          "h": 20
+        },
+        {
+          "x": 265,
+          "y": 520,
+          "w": 254,
+          "h": 28
+        }
+      ],
+      "caption": "Click Call",
+      "target": {
+        "x": 569,
+        "y": 706,
+        "w": 79,
+        "h": 32
+      }
+    },
+    {
+      "kind": "outcome",
+      "file": "06.webp",
+      "path": "/inspector",
+      "volatile": [
+        {
+          "x": 391,
+          "y": 120,
+          "w": 816,
+          "h": 20
+        },
+        {
+          "x": 265,
+          "y": 198,
+          "w": 254,
+          "h": 28
+        },
+        {
+          "x": 629,
+          "y": 428,
+          "w": 39,
+          "h": 19
+        },
+        {
+          "x": 569,
+          "y": 428,
+          "w": 638,
+          "h": 20
+        }
+      ],
+      "caption": "The tool's result is shown as the server returned it, with how long the call took.",
+      "highlights": [
+        {
+          "label": "Result",
+          "x": 569,
+          "y": 448,
+          "w": 638,
+          "h": 352
+        }
+      ],
+      "hero": true
+    }
+  ]
+}
