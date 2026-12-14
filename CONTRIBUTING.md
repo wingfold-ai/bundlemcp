@@ -296,6 +296,13 @@ Dependabot moves the tag and the digest together, and opens a digest-only update
 pin one by hand, take the index digest of the tag: `docker buildx imagetools inspect python:3.15.1-slim-bookworm`
 prints it as `Digest:`.
 
+**A new Python minor is moved on purpose.** Dependabot offers Python patch releases and digest updates, but no new minor
+and no pre-release of one: the move changes `.python-version`, every image and the CI jobs together, and waits until
+the compiled dependencies publish wheels for it. The weekly Python release watch (`tools/check_python_release.py`)
+makes sure it happens: 30 days after a newer stable minor's `.0` release it opens an issue `Move to Python X.Y` that
+lists the steps, and from 120 days on its run fails until the move lands. Run it by hand with
+`uv run python tools/check_python_release.py`.
+
 ## How a release happens
 
 Every pull request into `main` carries the release its merge makes; nobody cuts one by hand.

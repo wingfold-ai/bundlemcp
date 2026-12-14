@@ -75,6 +75,12 @@ updates:
       default-days: 7
     # One pull request moves every Python image: the gateway's builder and runtime stages must
     # agree, and a test fails any image or CI job that differs from .python-version.
+    # A new Python minor (or a pre-release of one) is not offered: it moves .python-version, every
+    # image and the CI matrix in one deliberate pull request, which the weekly Python release
+    # watch (tools/check_python_release.py) asks for. Patch and digest updates still arrive.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       images:
         patterns: ["python", "*astral-sh/uv"]
