@@ -1,0 +1,30 @@
+# Python release watch: Dependabot leaves new Python minors alone, because the move changes
+# .python-version, every image and the CI matrix together. This asks python.org weekly for the
+# newest stable minor; 30 days after one newer than .python-version came out it opens an issue
+# with the steps of the move, and from 120 days on the run fails until the move lands.
+name: Python release watch
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --all-packages
+      - name: Compare .python-version with python.org
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run python tools/check_python_release.py --open-issue
