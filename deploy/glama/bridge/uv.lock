@@ -45,7 +45,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mcp-proxy", specifier = "==0.15.0" }]
+requires-dist = [{ name = "mcp-proxy", specifier = "==0.15.2" }]
 
 [[package]]
 name = "certifi"
@@ -308,7 +308,7 @@ wheels = [
 
 [[package]]
 name = "mcp-proxy"
-version = "0.15.0"
+version = "0.15.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -322,9 +322,9 @@ dependencies = [
     { name = "starlette" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/de/e7/688b3a38d9d23799f2aa7d938f2c2f967861d265a4875893f149dfc9505b/mcp_proxy-0.15.0.tar.gz", hash = "sha256:f1f51cf1166af1a0928098b3b9fff77b165104d271c6e9e0c2d4a00852e73baa", size = 119123, upload-time = "2026-11-09T14:05:24.341Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/52/5e/45cf23b07fc892cd6c799c9fa00db79695144d044534a2e4451df7b1c75a/mcp_proxy-0.15.2.tar.gz", hash = "sha256:badd373b150de5ac7aeb910bd15fdf3af523b69e1f2961be1c0d20a2ccf38c16", size = 126832, upload-time = "2026-12-01T14:54:32.234Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a1/af/2b78c507887f4832bbc890d25670576893e056525d35353af1cea308e0f4/mcp_proxy-0.15.0-py3-none-any.whl", hash = "sha256:615d6bce70e20beb26de5d3a9caa5ceca70148b6962cb88fb800866f83b00b7a", size = 39596, upload-time = "2026-11-09T14:05:23.028Z" },
+    { url = "https://files.pythonhosted.org/packages/90/9b/01a42a124b19597a69c3aef562d152c25cf942e0d243a3577c87d7306d63/mcp_proxy-0.15.2-py3-none-any.whl", hash = "sha256:2852c15356310e746e0ca4b8b90d55077b52d6f0e34320b4bbaadbea5024bac2", size = 41414, upload-time = "2026-12-01T14:54:30.792Z" },
 ]
 
 [[package]]
@@ -610,13 +610,13 @@ wheels = [
 
 [[package]]
 name = "uvicorn"
-version = "0.54.0"
+version = "0.55.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "h11" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz", hash = "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620", size = 112283, upload-time = "2026-09-25T06:52:37.601Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c", size = 114540, upload-time = "2026-11-28T13:03:51.048Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl", hash = "sha256:505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf", size = 87427, upload-time = "2026-09-25T06:52:35.829Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d", size = 87457, upload-time = "2026-11-28T13:03:49.635Z" },
 ]
