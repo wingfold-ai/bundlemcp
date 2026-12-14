@@ -7,10 +7,15 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlmodel import select
 
+from tests.conftest import background_probes_done
+
 
 async def _composed(http: AsyncClient, engine: AsyncEngine) -> dict:
     """Bundle b1 with member weather, a curated tool and endpoint b1-api."""
     await http.put("/api/v1/upstreams/weather", json={"name": "weather", "url": "http://w/mcp"})
+    # registering starts a discovery probe that writes; on the one shared sqlite connection a
+    # write racing it is refused, so the bundle is created only once the probe is done
+    await background_probes_done()
     bundle = (await http.put("/api/v1/bundles/b1", json={"name": "b1"})).json()
     assert (await http.put("/api/v1/bundles/b1/upstreams/weather", json={})).status_code == 200
     async with session_factory(engine)() as db:
