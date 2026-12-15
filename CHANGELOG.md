@@ -6,6 +6,36 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.7] - 2026-12-15
+
+### Added
+
+- Keep a version history of every upstream tool's definition (title, description, input and output schema, annotations),
+  newest 50 per tool, and list it at `GET /api/v1/upstreams/{name}/tools/{tool}/versions`.
+  ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+- Classify each change discovery finds as `text`, `schema_additive`, `schema_breaking`, `removed` or `reappeared`, and
+  mark the tool as changed until an admin acknowledges it with `POST /api/v1/upstreams/{name}/tools/{tool}:acknowledge`.
+  Tool reads carry the changed state, and `GET /api/v1/changed-tools` lists every changed tool across servers.
+  ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+- Show a changed badge in the admin app on a server's tools and in a bundle's tool curation table. It opens a word and
+  line diff against the last acknowledged version, with an Acknowledge action, and the server list counts each server's
+  changed tools. ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+- Write an audit record of kind `tool_change` for every change discovery finds, and a `tool.acknowledged` management
+  record when an admin acknowledges one. The `audit-records` `kind` filter accepts `tool_change`, and records carry a
+  `tool_version`. ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+
+### Changed
+
+- Discovery now captures each tool's output schema and `tools/list` serves it as `outputSchema` for tools that declare
+  one. The first discovery after upgrading records output schemas once, without marking any tool changed.
+  ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+
+### Security
+
+- Detect when an upstream changes a tool's description, annotations or schema after it was reviewed, for example by
+  adding hidden instructions, and flag it until an admin acknowledges it. Clients are still served the new definition in
+  the meantime. ([#287](https://github.com/wingfold-ai/bundlemcp/pull/287))
+
 ## [0.4.6] - 2026-12-04
 
 ### Changed
