@@ -13,9 +13,7 @@ class InMemoryOAuthTokenRepository(InMemoryRepository[OAuthAccessToken]):
         return self.first(lambda t: t.refresh_token_hash == digest)
 
     async def by_either_hash(self, digest: str) -> OAuthAccessToken | None:
-        return self.first(
-            lambda t: t.access_token_hash == digest or t.refresh_token_hash == digest
-        )
+        return self.first(lambda t: t.access_token_hash == digest or t.refresh_token_hash == digest)
 
     async def revoke_unless_revoked(self, token_id: uuid.UUID) -> bool:
         token = await self.get(token_id)
@@ -36,16 +34,17 @@ class InMemoryOAuthTokenRepository(InMemoryRepository[OAuthAccessToken]):
         self, user_id: uuid.UUID, client_id: str, endpoint_id: uuid.UUID
     ) -> None:
         for token in self.where(
-            lambda t: t.user_id == user_id
-            and t.client_id == client_id
-            and t.endpoint_id == endpoint_id
+            lambda t: (
+                t.user_id == user_id and t.client_id == client_id and t.endpoint_id == endpoint_id
+            )
         ):
             token.revoked = True
 
     async def purge_expired(self, *, refresh_expired_before: datetime) -> int:
         stale = self.where(
-            lambda t: t.refresh_expires_at is not None
-            and t.refresh_expires_at < refresh_expired_before
+            lambda t: (
+                t.refresh_expires_at is not None and t.refresh_expires_at < refresh_expired_before
+            )
         )
         for token in stale:
             await self.delete(token)

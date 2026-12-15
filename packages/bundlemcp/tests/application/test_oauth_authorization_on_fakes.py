@@ -59,9 +59,7 @@ def _resolver(
     return ClientResolver(
         (
             RegisteredClientSource(uow.oauth_clients),
-            MetadataDocumentClientSource(
-                uow.oauth_clients, fetcher, allowed_redirect_uris=allowed
-            ),
+            MetadataDocumentClientSource(uow.oauth_clients, fetcher, allowed_redirect_uris=allowed),
         )
     )
 
@@ -107,9 +105,9 @@ async def test_a_document_with_an_unlisted_redirect_uri_is_refused(uow):
         ClientIdMetadataDocument(client_id=CIMD_URL, redirect_uris=["https://client.example/cb"])
     )
     with pytest.raises(InvalidInputError, match="invalid_redirect_uri"):
-        await _resolver(
-            uow, fetcher, RedirectUriAllowList.of(["https://claude.ai/cb"])
-        ).resolve(CIMD_URL)
+        await _resolver(uow, fetcher, RedirectUriAllowList.of(["https://claude.ai/cb"])).resolve(
+            CIMD_URL
+        )
     assert await uow.oauth_clients.get(CIMD_URL) is None
     listed = RedirectUriAllowList.of(["https://client.example/cb"])
     assert await _resolver(uow, fetcher, listed).resolve(CIMD_URL) is not None

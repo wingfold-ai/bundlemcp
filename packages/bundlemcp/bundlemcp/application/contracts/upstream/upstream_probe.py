@@ -16,8 +16,7 @@ class ProbeResult(BaseModel):
 
     tools: list[ProbedTool] = Field(description="The tools the server listed")
     capabilities: ServerCapabilities | None = Field(
-        description="The capabilities the server advertised; None when the connection "
-        "reported none"
+        description="The capabilities the server advertised; None when the connection reported none"
     )
     protocol_version: str | None = Field(
         description="The MCP revision negotiated with the server; None when unknown"

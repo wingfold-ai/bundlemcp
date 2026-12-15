@@ -66,4 +66,3 @@ class UpstreamSessionKey(BaseModel):
     def is_shared(self) -> bool:
         """Whether any caller's request may be served by a session under this key."""
         return self.identity_key == SHARED_IDENTITY
-

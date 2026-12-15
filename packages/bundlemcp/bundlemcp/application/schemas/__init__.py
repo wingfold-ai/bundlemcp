@@ -79,7 +79,7 @@ from bundlemcp.application.schemas.servers import (
     UpstreamOAuthConfig,
     UpstreamOAuthStatusRead,
 )
-from bundlemcp.application.schemas.tools import BundleToolUpdate, ToolRead
+from bundlemcp.application.schemas.tools import BundleToolUpdate, ToolRead, ToolVersionRead
 from bundlemcp.application.schemas.users import ConsentRead, MeRead, UserRead
 
 __all__ = [
@@ -152,6 +152,7 @@ __all__ = [
     "TokenResponse",
     "ToolCurationRead",
     "ToolRead",
+    "ToolVersionRead",
     "UpstreamConnectionStatus",
     "UpstreamInspectorTarget",
     "UpstreamOAuthClientRead",

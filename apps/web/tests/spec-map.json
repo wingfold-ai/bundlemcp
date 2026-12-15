@@ -495,6 +495,18 @@
         "DOC-27"
       ],
       "new": true
+    },
+    {
+      "id": "E2E-50",
+      "testFile": "curation.spec.ts",
+      "slug": "curation-changed-tool-diff-and-acknowledge",
+      "title": "A tool whose upstream description changes is flagged changed, shown as a diff and acknowledged",
+      "requirements": [
+        "UI-15",
+        "UPS-44",
+        "UPS-45"
+      ],
+      "new": true
     }
   ]
 }

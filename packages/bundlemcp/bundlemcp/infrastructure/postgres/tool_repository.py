@@ -22,6 +22,18 @@ class SqlAlchemyToolRepository(SqlAlchemyRepository[Tool, ToolRow]):
             return []
         return await self.all(ToolRow.server_id.in_(ids), order_by=(ToolRow.name,))  # type: ignore[attr-defined]
 
+    async def named(self, server_id: uuid.UUID, name: str) -> Tool | None:
+        found = await self.all(ToolRow.server_id == server_id, ToolRow.name == name, order_by=())
+        return found[0] if found else None
+
+    async def page_changed(self, *, offset: int, limit: int) -> PageSlice[Tool]:
+        return await super().page(
+            ToolRow.changed_since.is_not(None),  # type: ignore[union-attr]
+            offset=offset,
+            limit=limit,
+            order_by=(ToolRow.changed_since, ToolRow.name),
+        )
+
     async def page_for_server(
         self, server_id: uuid.UUID, *, offset: int, limit: int
     ) -> PageSlice[Tool]:

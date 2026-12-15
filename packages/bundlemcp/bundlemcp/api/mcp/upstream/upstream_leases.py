@@ -169,7 +169,7 @@ class UpstreamLeases:
                 continue
             try:
                 forwarded, credentials = await self.headers(ctx, server)
-            except (NeedsConnect, UpstreamOAuthNotConfigured):
+            except NeedsConnect, UpstreamOAuthNotConfigured:
                 forwarded, credentials = (
                     self._header_forwarding.headers_for(ctx.request.headers, server, ctx.identity),
                     {},

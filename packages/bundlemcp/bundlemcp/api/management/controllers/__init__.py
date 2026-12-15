@@ -7,6 +7,7 @@ from bundlemcp.api.management.controllers.bundle_prompt_controller import Bundle
 from bundlemcp.api.management.controllers.bundle_resource_controller import (
     BundleResourceController,
 )
+from bundlemcp.api.management.controllers.changed_tool_controller import ChangedToolController
 from bundlemcp.api.management.controllers.config_controller import ConfigController
 from bundlemcp.api.management.controllers.config_transfer_controller import (
     ConfigTransferController,
@@ -36,6 +37,7 @@ __all__ = [
     "ManagementController",
     "MeController",
     "MemberCurationController",
+    "ChangedToolController",
     "ServerController",
     "UserController",
 ]

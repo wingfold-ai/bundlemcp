@@ -270,7 +270,7 @@ class ToolCall:
             refreshed = await self._support.credentials.headers_for(
                 server, self._ctx.identity, force_refresh=True
             )
-        except (NeedsConnect, UpstreamOAuthNotConfigured):
+        except NeedsConnect, UpstreamOAuthNotConfigured:
             return outcome.model_copy(
                 update={"error_message": self._support.credentials.connect_hint(server)}
             )

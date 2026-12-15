@@ -39,6 +39,9 @@ from bundlemcp.application.contracts.persistence.oauth_client_repository import 
 from bundlemcp.application.contracts.persistence.oauth_token_repository import OAuthTokenRepository
 from bundlemcp.application.contracts.persistence.server_repository import ServerRepository
 from bundlemcp.application.contracts.persistence.tool_repository import ToolRepository
+from bundlemcp.application.contracts.persistence.tool_version_repository import (
+    ToolVersionRepository,
+)
 from bundlemcp.application.contracts.persistence.upstream_client_repository import (
     UpstreamClientRepository,
 )
@@ -62,6 +65,8 @@ class UnitOfWork(Protocol):
     def servers(self) -> ServerRepository: ...
     @property
     def tools(self) -> ToolRepository: ...
+    @property
+    def tool_versions(self) -> ToolVersionRepository: ...
     @property
     def bundles(self) -> BundleRepository: ...
     @property

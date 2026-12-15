@@ -15,3 +15,6 @@ class ProbedTool(BaseModel):
     annotations: dict[str, Any] | None = Field(
         default=None, description="MCP tool annotations, when the server set any"
     )
+    output_schema: dict[str, Any] | None = Field(
+        default=None, description="JSON Schema of the structured result, when the server set one"
+    )

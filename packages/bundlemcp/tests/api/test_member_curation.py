@@ -378,7 +378,7 @@ async def test_ups24_changed_listing_announced(gateway, redis):
         pass
     await http.post("/api/v1/upstreams/weather:refresh-tools")
     messages = []
-    while (message := await pubsub.get_message(ignore_subscribe_messages=True, timeout=1)):
+    while message := await pubsub.get_message(ignore_subscribe_messages=True, timeout=1):
         messages.append(message["data"])
     await pubsub.aclose()
     changed = [m for m in messages if '"entity_type":"bundle_resource"' in m]

@@ -165,7 +165,9 @@ def test_metadata_document_redirect_uris_must_be_on_a_configured_allow_list():
     document = ClientIdMetadataDocument(
         client_id=CIMD_URL, redirect_uris=["https://client.example/cb"]
     )
-    document.check(fetched_from=CIMD_URL, allowed=RedirectUriAllowList.of(["https://client.example/cb"]))
+    document.check(
+        fetched_from=CIMD_URL, allowed=RedirectUriAllowList.of(["https://client.example/cb"])
+    )
     with pytest.raises(InvalidClientMetadataDocument, match="invalid_redirect_uri"):
         document.check(
             fetched_from=CIMD_URL, allowed=RedirectUriAllowList.of(["https://claude.ai/cb"])

@@ -15,11 +15,18 @@ SNAPSHOTS: list[dict[str, Any]] = [
     {"tools": {}, "prompts": {}},
     {"prompts": {}, "resources": {}, "completions": {}},
     {"prompts": {"listChanged": True}, "resources": {"listChanged": True, "subscribe": True}},
-    {"prompts": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False},
-     "completions": {}},
+    {
+        "prompts": {"listChanged": False},
+        "resources": {"subscribe": False, "listChanged": False},
+        "completions": {},
+    },
     {"tools": {"listChanged": True}, "resources": {"subscribe": True}, "logging": {}},
-    {"tools": {"listChanged": True}, "resources": {"subscribe": True}, "logging": {},
-     "prompts": {"listChanged": True}},
+    {
+        "tools": {"listChanged": True},
+        "resources": {"subscribe": True},
+        "logging": {},
+        "prompts": {"listChanged": True},
+    },
     {"resources": {"subscribe": False, "listChanged": False}},
     {"resources": {"subscribe": True, "listChanged": True}},
     {

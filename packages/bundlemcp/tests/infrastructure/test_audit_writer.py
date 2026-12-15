@@ -72,9 +72,7 @@ async def test_ops3_transient_failure_is_retried(engine):
 async def test_ops3_persistent_failure_logged_with_key(engine):
     """OPS-3: once the retry period is over, the record is logged with its key and counted."""
     metrics = RecordingMetrics()
-    writer = QueuedAuditWriter(
-        session_factory(engine), metrics, retry_seconds=0.01, sleep=_no_wait
-    )
+    writer = QueuedAuditWriter(session_factory(engine), metrics, retry_seconds=0.01, sleep=_no_wait)
     await writer.start()
     with Outage(engine, failures=None), capture_logs() as logs:
         writer.record(_record("k-lost"))

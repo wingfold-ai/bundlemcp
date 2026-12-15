@@ -1,5 +1,12 @@
 <script setup lang="ts">
 const { data: servers, error: loadError } = await useUpstreams();
+const { data: changedTools } = await useChangedTools();
+/** How many of each server's tools carry an unacknowledged change. */
+const changedCount = computed(() => {
+  const counts: Record<string, number> = {};
+  for (const t of changedTools.value) counts[t.server_name] = (counts[t.server_name] ?? 0) + 1;
+  return counts;
+});
 
 /** A new upstream opens on its own page, where OAuth connect and tools live. */
 async function onCreated(name: string) {
@@ -38,6 +45,16 @@ async function onCreated(name: string) {
                 class="inline-flex items-center gap-1.5 underline"
                 :data-testid="`open-${s.name}`"
                 ><UIcon name="i-lucide-server" class="size-4 text-muted" />{{ s.name }}</NuxtLink
+              >
+              <UBadge
+                v-if="changedCount[s.name]"
+                icon="i-lucide-file-diff"
+                color="warning"
+                variant="subtle"
+                class="ml-2"
+                :title="`${changedCount[s.name]} tool(s) changed since an admin last acknowledged them`"
+                :data-testid="`changed-count-${s.name}`"
+                >{{ changedCount[s.name] }} changed</UBadge
               >
             </td>
             <td class="whitespace-nowrap">

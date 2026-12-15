@@ -32,7 +32,8 @@ class AuditRecordRow(SQLModel, table=True):
     kind: AuditKind = Field(
         default=AuditKind.TOOL_CALL,
         sa_column=Column(String, nullable=False, server_default=text("'tool_call'")),
-        description="What the record is about: a tool call, or a management action",
+        description="What the record is about: a tool call, a management action, or a change "
+        "discovery found in a tool",
     )
     action: str | None = Field(
         default=None,
@@ -57,6 +58,10 @@ class AuditRecordRow(SQLModel, table=True):
     )
     tool_name: str | None = Field(
         default=None, description="Tool name as the upstream server knows it"
+    )
+    tool_version: int | None = Field(
+        default=None,
+        description="Version of the tool definition a tool-change record is about; null otherwise",
     )
     presented_tool_name: str | None = Field(
         default=None,

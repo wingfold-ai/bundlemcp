@@ -168,6 +168,10 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
             override_description=curation.override_description if curation else None,
             override_annotations=curation.override_annotations if curation else None,
             stale=tool.is_stale,
+            changed=tool.is_changed,
+            changed_since=tool.changed_since,
+            pending_changes=tool.pending_changes,
+            acknowledged_version=tool.acknowledged_version,
         )
 
     async def _membership(self, bundle: Bundle, server: McpServer) -> BundleServer | None:

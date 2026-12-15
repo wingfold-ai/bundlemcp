@@ -10,11 +10,12 @@ from bundlemcp.domain.shared.clock import utcnow
 
 
 class AuditRecord(BaseModel):
-    """Append-only record of a tool call or a management action.
+    """Append-only record of a tool call, a management action or a tool change.
 
     Nullable foreign keys and denormalized names let a record outlive the endpoint, user or
     key it names. A management record names no endpoint, bundle or tool; its ``action`` says
-    what happened.
+    what happened. A tool-change record names the server, the tool and its version, and no
+    caller: discovery found the change.
     """
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, description="Identifier of the record")
@@ -24,7 +25,8 @@ class AuditRecord(BaseModel):
     )
     kind: AuditKind = Field(
         default=AuditKind.TOOL_CALL,
-        description="What the record is about: a tool call, or a management action",
+        description="What the record is about: a tool call, a management action, or a change "
+        "discovery found in a tool",
     )
     action: str | None = Field(
         default=None,
@@ -49,6 +51,10 @@ class AuditRecord(BaseModel):
     )
     tool_name: str | None = Field(
         default=None, description="Tool name as the upstream server knows it"
+    )
+    tool_version: int | None = Field(
+        default=None,
+        description="Version of the tool definition a tool-change record is about; null otherwise",
     )
     presented_tool_name: str | None = Field(
         default=None,
@@ -106,5 +112,24 @@ class AuditRecord(BaseModel):
             user_id=user_id,
             api_key_id=api_key_id,
             auth_method=auth_method,
+            status=AuditStatus.SUCCESS,
+        )
+
+    @classmethod
+    def tool_change(
+        cls, server_name: str, tool_name: str, *, version: int, changes: list[str]
+    ) -> AuditRecord:
+        """Discovery found this change in a tool; ``action`` names its kinds, joined by '+'.
+
+        Only names and kinds are kept, never the definition text.
+        """
+        return cls(
+            kind=AuditKind.TOOL_CHANGE,
+            action="+".join(changes),
+            endpoint_name="",
+            bundle_name="",
+            server_name=server_name,
+            tool_name=tool_name,
+            tool_version=version,
             status=AuditStatus.SUCCESS,
         )

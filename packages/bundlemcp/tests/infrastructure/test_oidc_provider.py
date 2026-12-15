@@ -258,7 +258,9 @@ async def test_login_callback_reports_idp_error(engine, redis):
 
     from tests.api.test_oidc import FakeOidcProvider
 
-    settings = EnvSettings(_env_file=None, database_url="sqlite+aiosqlite://", public_url="http://gw")
+    settings = EnvSettings(
+        _env_file=None, database_url="sqlite+aiosqlite://", public_url="http://gw"
+    )
     provider = FakeOidcProvider()
     app = create_app(
         settings, overrides=CompositionOverrides(engine=engine, redis=redis, oidc_provider=provider)

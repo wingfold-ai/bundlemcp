@@ -162,7 +162,7 @@ class MemberFanout:
         """One member's answer, or None when it could not be asked."""
         try:
             return await self.call(ctx, server, call)
-        except (NeedsConnect, UpstreamOAuthNotConfigured):
+        except NeedsConnect, UpstreamOAuthNotConfigured:
             log.warning("passthrough.member_unconnected", server=server.name)
         except Exception:
             log.warning("passthrough.member_failed", server=server.name, exc_info=True)

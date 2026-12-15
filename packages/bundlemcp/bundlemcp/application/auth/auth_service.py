@@ -1,6 +1,5 @@
 """Resolving the credentials a request carries: API keys and endpoint access tokens."""
 
-
 from bundlemcp.application.auth.resolved_bearer import ResolvedBearer
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork
 from bundlemcp.domain.access.api_key import ApiKey

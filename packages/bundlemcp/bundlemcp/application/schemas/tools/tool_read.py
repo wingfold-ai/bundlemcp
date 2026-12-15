@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_change_kind import ToolChangeKind
 
 
 class ToolRead(BaseModel):
@@ -13,12 +14,32 @@ class ToolRead(BaseModel):
 
     id: uuid.UUID = Field(description="Identifier of the cached tool")
     server_id: uuid.UUID = Field(description="Server that provides the tool")
+    server_name: str = Field(description="Name of the server that provides the tool")
     name: str = Field(description="Tool name as the upstream server reports it")
     title: str | None = Field(description="Display title the upstream server reports")
     description: str | None = Field(description="Description the upstream server reports")
     input_schema: dict[str, Any] = Field(description="JSON Schema for the tool's arguments")
+    output_schema: dict[str, Any] | None = Field(
+        description="JSON Schema of the tool's structured result; null when the upstream "
+        "declares none"
+    )
     annotations: dict[str, Any] | None = Field(
         description="MCP tool annotations such as read-only and destructive hints"
+    )
+    version: int = Field(
+        description="Number of the current definition; the history lists every kept version"
+    )
+    acknowledged_version: int = Field(description="Version an admin last acknowledged as reviewed")
+    changed: bool = Field(
+        description="True while discovery has found a change to the tool that no admin has "
+        "acknowledged. Clients are served the newest definition either way"
+    )
+    changed_since: datetime | None = Field(
+        description="When the oldest unacknowledged change was found; null when not changed"
+    )
+    pending_changes: list[ToolChangeKind] = Field(
+        description="Every kind of change found since the last acknowledgement: text (title, "
+        "description or annotations), schema_additive, schema_breaking, removed or reappeared"
     )
     stale: bool = Field(
         description="True when the latest successful discovery of the server no longer listed "
@@ -36,11 +57,18 @@ class ToolRead(BaseModel):
         return cls(
             id=tool.id,
             server_id=tool.server_id,
+            server_name=server.name,
             name=tool.name,
             title=tool.title,
             description=tool.description,
             input_schema=tool.input_schema,
+            output_schema=tool.output_schema,
             annotations=tool.annotations,
+            version=tool.version,
+            acknowledged_version=tool.acknowledged_version,
+            changed=tool.is_changed,
+            changed_since=tool.changed_since,
+            pending_changes=tool.pending_changes,
             stale=tool.is_stale,
             last_seen_at=tool.stale_since if tool.is_stale else server.last_discovered_at,
         )

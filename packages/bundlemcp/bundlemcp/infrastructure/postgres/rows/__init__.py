@@ -24,6 +24,7 @@ from bundlemcp.infrastructure.postgres.rows.oauth_authorization_code_row import 
 from bundlemcp.infrastructure.postgres.rows.oauth_client_row import OAuthClientRow
 from bundlemcp.infrastructure.postgres.rows.oauth_consent_row import OAuthConsentRow
 from bundlemcp.infrastructure.postgres.rows.tool_row import ToolRow
+from bundlemcp.infrastructure.postgres.rows.tool_version_row import ToolVersionRow
 from bundlemcp.infrastructure.postgres.rows.upstream_oauth_client_row import UpstreamOAuthClientRow
 from bundlemcp.infrastructure.postgres.rows.upstream_oauth_token_row import UpstreamOAuthTokenRow
 from bundlemcp.infrastructure.postgres.rows.user_row import UserRow
@@ -47,6 +48,7 @@ __all__ = [
     "OAuthClientRow",
     "OAuthConsentRow",
     "ToolRow",
+    "ToolVersionRow",
     "UpstreamOAuthClientRow",
     "UpstreamOAuthTokenRow",
     "UserRow",

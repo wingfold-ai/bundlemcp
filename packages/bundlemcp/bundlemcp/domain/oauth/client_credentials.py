@@ -21,7 +21,7 @@ class ClientCredentials(BaseModel):
             return None
         try:
             decoded = base64.b64decode(authorization[6:], validate=True).decode()
-        except (binascii.Error, UnicodeDecodeError):
+        except binascii.Error, UnicodeDecodeError:
             return None
         client_id, _, secret = decoded.partition(":")
         return cls(client_id=client_id, client_secret=secret or None)

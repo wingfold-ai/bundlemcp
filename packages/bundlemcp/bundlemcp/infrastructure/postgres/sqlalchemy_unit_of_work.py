@@ -57,6 +57,9 @@ from bundlemcp.infrastructure.postgres.oauth_token_repository import (
 from bundlemcp.infrastructure.postgres.server_locks import ServerLocks
 from bundlemcp.infrastructure.postgres.server_repository import SqlAlchemyServerRepository
 from bundlemcp.infrastructure.postgres.tool_repository import SqlAlchemyToolRepository
+from bundlemcp.infrastructure.postgres.tool_version_repository import (
+    SqlAlchemyToolVersionRepository,
+)
 from bundlemcp.infrastructure.postgres.upstream_client_repository import (
     SqlAlchemyUpstreamClientRepository,
 )
@@ -107,6 +110,10 @@ class SqlAlchemyUnitOfWork:
     @cached_property
     def tools(self) -> SqlAlchemyToolRepository:
         return SqlAlchemyToolRepository(self._session)
+
+    @cached_property
+    def tool_versions(self) -> SqlAlchemyToolVersionRepository:
+        return SqlAlchemyToolVersionRepository(self._session)
 
     @cached_property
     def bundles(self) -> SqlAlchemyBundleRepository:

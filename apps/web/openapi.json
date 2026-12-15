@@ -256,10 +256,11 @@
         "type": "string"
       },
       "AuditKind": {
-        "description": "What an audit record is about: a tool call through an endpoint, or a management action.",
+        "description": "What an audit record is about: a tool call, a management action, or a changed tool.",
         "enum": [
           "tool_call",
-          "management"
+          "management",
+          "tool_change"
         ],
         "title": "AuditKind",
         "type": "string"
@@ -276,7 +277,7 @@
                 "type": "null"
               }
             ],
-            "description": "What a management record says happened, such as 'export.secrets_included'; null on a tool-call record. It never carries a value the action handled",
+            "description": "What a management record says happened, such as 'export.secrets_included', or on a tool-change record the kinds of change joined by '+', such as 'text+schema_breaking'; null on a tool-call record. It never carries a value the action handled",
             "title": "Action"
           },
           "api_key_id": {
@@ -388,7 +389,7 @@
           },
           "kind": {
             "$ref": "#/components/schemas/AuditKind",
-            "description": "What the record is about: tool_call for a call through an endpoint, management for an administrative action such as a secret-bearing export"
+            "description": "What the record is about: tool_call for a call through an endpoint, management for an administrative action such as a secret-bearing export, tool_change for a change discovery found in a tool's definition, or a tool that vanished or came back"
           },
           "presented_tool_name": {
             "anyOf": [
@@ -442,6 +443,18 @@
             "description": "Upstream tool name, without the bundle prefix",
             "title": "Tool Name"
           },
+          "tool_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version of the tool definition a tool-change record is about; null on every other record",
+            "title": "Tool Version"
+          },
           "user_id": {
             "anyOf": [
               {
@@ -466,6 +479,7 @@
           "bundle_name",
           "server_name",
           "tool_name",
+          "tool_version",
           "presented_tool_name",
           "user_id",
           "api_key_id",
@@ -1489,6 +1503,29 @@
       "BundleToolRead": {
         "description": "A member server's tool with this bundle's curation applied.",
         "properties": {
+          "acknowledged_version": {
+            "description": "Version of the upstream definition an admin last acknowledged; the server's tool history holds it and the newer ones",
+            "title": "Acknowledged Version",
+            "type": "integer"
+          },
+          "changed": {
+            "description": "True while discovery has found a change to the upstream tool that no admin has acknowledged; acknowledged on the owning server's tool, for every bundle at once",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "changed_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest unacknowledged change was found; null when not changed",
+            "title": "Changed Since"
+          },
           "description": {
             "anyOf": [
               {
@@ -1565,6 +1602,14 @@
             "description": "Replacement title set on this bundle",
             "title": "Override Title"
           },
+          "pending_changes": {
+            "description": "Every kind of change found since the last acknowledgement",
+            "items": {
+              "$ref": "#/components/schemas/ToolChangeKind"
+            },
+            "title": "Pending Changes",
+            "type": "array"
+          },
           "presented_name": {
             "description": "Name clients see: the override if set, otherwise 'server__tool'",
             "title": "Presented Name",
@@ -1612,7 +1657,11 @@
           "override_title",
           "override_description",
           "override_annotations",
-          "stale"
+          "stale",
+          "changed",
+          "changed_since",
+          "pending_changes",
+          "acknowledged_version"
         ],
         "title": "BundleToolRead",
         "type": "object"
@@ -4367,6 +4416,18 @@
         "title": "ServerUpsert",
         "type": "object"
       },
+      "ToolChangeKind": {
+        "description": "What kind of change discovery found in a cached tool.",
+        "enum": [
+          "text",
+          "schema_additive",
+          "schema_breaking",
+          "removed",
+          "reappeared"
+        ],
+        "title": "ToolChangeKind",
+        "type": "string"
+      },
       "ToolCurationRead": {
         "description": "How one tool is curated within a bundle, as stored after an update.",
         "properties": {
@@ -4457,6 +4518,11 @@
       "ToolRead": {
         "description": "A tool definition as cached from its upstream server.",
         "properties": {
+          "acknowledged_version": {
+            "description": "Version an admin last acknowledged as reviewed",
+            "title": "Acknowledged Version",
+            "type": "integer"
+          },
           "annotations": {
             "anyOf": [
               {
@@ -4469,6 +4535,24 @@
             ],
             "description": "MCP tool annotations such as read-only and destructive hints",
             "title": "Annotations"
+          },
+          "changed": {
+            "description": "True while discovery has found a change to the tool that no admin has acknowledged. Clients are served the newest definition either way",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "changed_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest unacknowledged change was found; null when not changed",
+            "title": "Changed Since"
           },
           "description": {
             "anyOf": [
@@ -4512,10 +4596,36 @@
             "title": "Name",
             "type": "string"
           },
+          "output_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JSON Schema of the tool's structured result; null when the upstream declares none",
+            "title": "Output Schema"
+          },
+          "pending_changes": {
+            "description": "Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed or reappeared",
+            "items": {
+              "$ref": "#/components/schemas/ToolChangeKind"
+            },
+            "title": "Pending Changes",
+            "type": "array"
+          },
           "server_id": {
             "description": "Server that provides the tool",
             "format": "uuid",
             "title": "Server Id",
+            "type": "string"
+          },
+          "server_name": {
+            "description": "Name of the server that provides the tool",
+            "title": "Server Name",
             "type": "string"
           },
           "stale": {
@@ -4534,20 +4644,131 @@
             ],
             "description": "Display title the upstream server reports",
             "title": "Title"
+          },
+          "version": {
+            "description": "Number of the current definition; the history lists every kept version",
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "server_id",
+          "server_name",
           "name",
           "title",
           "description",
           "input_schema",
+          "output_schema",
           "annotations",
+          "version",
+          "acknowledged_version",
+          "changed",
+          "changed_since",
+          "pending_changes",
           "stale",
           "last_seen_at"
         ],
         "title": "ToolRead",
+        "type": "object"
+      },
+      "ToolVersionRead": {
+        "description": "One definition a tool has had, as discovery first saw it.",
+        "properties": {
+          "annotations": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MCP tool annotations",
+            "title": "Annotations"
+          },
+          "changes": {
+            "description": "How this definition differs from the version before; empty for the first version and for one that only recorded an output schema seen for the first time",
+            "items": {
+              "$ref": "#/components/schemas/ToolChangeKind"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Description the upstream reported",
+            "title": "Description"
+          },
+          "first_seen_at": {
+            "description": "When discovery first saw this definition",
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "description": "Identifier of the version",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of the arguments",
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "output_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JSON Schema of the structured result; null when none was declared",
+            "title": "Output Schema"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display title the upstream reported",
+            "title": "Title"
+          },
+          "version": {
+            "description": "1 for the first definition seen, then counting up",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "description",
+          "input_schema",
+          "output_schema",
+          "annotations",
+          "changes",
+          "first_seen_at"
+        ],
+        "title": "ToolVersionRead",
         "type": "object"
       },
       "UpstreamConnectionStatus": {
@@ -4899,7 +5120,7 @@
   },
   "info": {
     "title": "bundlemcp",
-    "version": "0.4.6"
+    "version": "0.4.7"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6799,6 +7020,64 @@
         "x-bundlemcp-access": "bundles:write"
       }
     },
+    "/api/v1/changed-tools": {
+      "get": {
+        "description": "Every tool with a change no admin has acknowledged, oldest change first.",
+        "operationId": "list_changed_tools_api_v1_changed_tools_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ToolRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Changed Tools",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "read"
+      }
+    },
     "/api/v1/config": {
       "get": {
         "operationId": "get_config_api_v1_config_get",
@@ -8239,6 +8518,116 @@
           "upstreams"
         ],
         "x-bundlemcp-access": "read"
+      }
+    },
+    "/api/v1/upstreams/{name}/tools/{tool}/versions": {
+      "get": {
+        "description": "Every kept definition of the tool, newest first: up to the newest 50.",
+        "operationId": "list_tool_versions_api_v1_upstreams__name__tools__tool__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tool",
+            "required": true,
+            "schema": {
+              "title": "Tool",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ToolVersionRead"
+                  },
+                  "title": "Response List Tool Versions Api V1 Upstreams  Name  Tools  Tool  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Tool Versions",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "read"
+      }
+    },
+    "/api/v1/upstreams/{name}/tools/{tool}:acknowledge": {
+      "post": {
+        "description": "Record the tool's current definition as reviewed; clears its changed marker.",
+        "operationId": "acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tool",
+            "required": true,
+            "schema": {
+              "title": "Tool",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Tool",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "upstreams:write"
       }
     },
     "/api/v1/upstreams/{name}/upstream-oauth": {

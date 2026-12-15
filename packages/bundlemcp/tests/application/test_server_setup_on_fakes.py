@@ -342,7 +342,6 @@ def test_ups15_a_local_only_or_sse_only_document_is_reported():
     assert sse_only.url is None and "sse" in sse_only.problems[0]
 
 
-
 def test_ups15_unknown_keys_and_non_object_entries_are_ignored():
     """UPS-15: entries that are not objects, nameless headers and unknown keys are skipped."""
     draft = ServerJsonImporter().draft(
@@ -432,7 +431,6 @@ def test_ups15_is_required_follows_truthiness():
         ("C", False, False),
         ("D", False, False),
     ]
-
 
 
 def test_ups15_a_mistyped_entry_is_skipped_like_a_non_object():

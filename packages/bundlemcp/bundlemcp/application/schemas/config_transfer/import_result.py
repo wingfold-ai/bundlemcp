@@ -11,8 +11,7 @@ class ImportResult(BaseModel):
         "one tool's curation in a bundle"
     )
     name: str = Field(
-        description="The resource's natural key; a curation is named "
-        "'<bundle>/<upstream>/<tool>'"
+        description="The resource's natural key; a curation is named '<bundle>/<upstream>/<tool>'"
     )
     outcome: ImportOutcome = Field(
         description="'created', 'updated', 'skipped' when nothing would change, or 'error'"

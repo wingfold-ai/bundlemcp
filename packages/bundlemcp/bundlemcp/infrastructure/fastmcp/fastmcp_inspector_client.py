@@ -84,7 +84,7 @@ async def inspector_session(
     try:
         async with build(responses) as client:
             yield FastMcpInspectorClient(client)
-    except (ProbeFailure, InspectorRequestFailed):
+    except ProbeFailure, InspectorRequestFailed:
         raise
     except Exception as exc:
         raise connection_failure(exc, responses) from exc

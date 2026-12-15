@@ -76,7 +76,7 @@ class ValkeySignalBus:
                         continue
                     try:
                         envelope = SignalEnvelope(**json.loads(message["data"]))
-                    except (ValueError, TypeError):
+                    except ValueError, TypeError:
                         log.warning("signals.bad_message")
                         continue
                     self._dispatch(envelope.signal)

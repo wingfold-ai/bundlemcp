@@ -86,7 +86,7 @@ class HttpMeteringHook:
         for attempt, delay in enumerate((*POST_CALL_RETRY_DELAYS, None), start=1):
             try:
                 response = await self._post(event.model_dump_json())
-            except (httpx.HTTPError, TimeoutError):
+            except httpx.HTTPError, TimeoutError:
                 retryable, status = True, None
             else:
                 if response.is_success:

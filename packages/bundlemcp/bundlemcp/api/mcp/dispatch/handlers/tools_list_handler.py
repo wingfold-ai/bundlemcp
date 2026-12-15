@@ -46,6 +46,8 @@ class ToolsListHandler:
             entry["description"] = tool.description
         if tool.annotations:
             entry["annotations"] = tool.annotations
+        if tool.output_schema is not None:
+            entry["outputSchema"] = tool.output_schema
         return entry
 
     def _note_degraded(self, view: BundleView) -> None:
