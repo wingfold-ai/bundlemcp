@@ -15,6 +15,13 @@
 
 **Your self-hosted MCP servers, in claude.ai and ChatGPT, behind one endpoint and one login.**
 
+<p align="center">
+  <a href="https://bundlemcp.dev/demo/bundlemcp-demo.mp4"><img src="docs/public/demo/bundlemcp-demo.gif"
+    alt="Demo: register DeepWiki, bundle it with Microsoft Learn, publish one endpoint and use it from claude.ai"
+    width="720"></a>
+  <br><sub>Click for the full-quality video (1080p, 1:45).</sub>
+</p>
+
 > **Status: public preview (v0.4).** It runs the maintainer's own MCP servers every day, but the management API,
 > settings and bootstrap format may still change before 1.0. Breaking changes are called out in the
 > [changelog](CHANGELOG.md).
