@@ -11,6 +11,7 @@ from bundlemcp.application.schemas import BundlePromptUpsert, BundleResourceUpse
 from bundlemcp.application.serving.bundle_content_reader import BundleContentReader
 from bundlemcp.domain.bundles.bundle_content_limits import BundleContentLimits
 from bundlemcp.domain.endpoints.profiles import ProfileCatalog
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.sha256_secret_hasher import Sha256SecretHasher
 from bundlemcp.infrastructure.memory.in_memory_unit_of_work import (
     InMemoryUnitOfWork,
@@ -24,7 +25,9 @@ from bundlemcp.infrastructure.memory.sequential_secret_generator import Sequenti
 @pytest.fixture
 async def uow() -> InMemoryUnitOfWork:
     uow = InMemoryUnitOfWork()
-    await BundleService(uow, public_base="http://gw").upsert(BundleUpsert(name="charts"))
+    await BundleService(uow, public_base="http://gw", serving=ToolServingSettings()).upsert(
+        BundleUpsert(name="charts")
+    )
     uow.published.clear()
     return uow
 
@@ -202,6 +205,7 @@ async def test_bootstrap_applies_resources_before_the_prompts_that_embed_them(uo
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )

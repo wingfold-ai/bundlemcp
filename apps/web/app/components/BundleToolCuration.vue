@@ -108,15 +108,7 @@ const { run: saveCuration, error } = useAction(
                 variant="subtle"
                 >member disabled</UBadge
               >
-              <UBadge
-                v-if="t.stale"
-                icon="i-lucide-ghost"
-                color="warning"
-                variant="subtle"
-                title="The upstream no longer lists this tool, so it is not served; its curation is kept in case it returns"
-                :data-testid="`stale-${t.tool_id}`"
-                >stale</UBadge
-              >
+              <ToolServingBadge :serving="t.serving" :testid="`${t.serving}-${t.tool_id}`" />
               <ToolChangeBadge
                 v-if="t.changed"
                 :server-name="t.server_name"
@@ -124,6 +116,7 @@ const { run: saveCuration, error } = useAction(
                 :pending-changes="t.pending_changes"
                 :changed-since="t.changed_since"
                 :acknowledged-version="t.acknowledged_version"
+                :awaiting-approval="t.serving === 'awaiting_approval'"
               />
               <UBadge
                 v-if="t.member_enabled && isOverridden(t)"

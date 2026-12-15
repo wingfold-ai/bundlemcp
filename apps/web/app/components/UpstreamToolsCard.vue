@@ -52,6 +52,36 @@ async function refreshAndPrune() {
   await run(true);
 }
 
+const switching = ref("");
+const { run: runSwitch, error: switchError } = useAction(
+  (tool: string, activate: boolean) =>
+    activate
+      ? api.POST("/api/v1/upstreams/{name}/tools/{tool}:activate", {
+          params: { path: { name: props.serverName, tool } },
+        })
+      : api.POST("/api/v1/upstreams/{name}/tools/{tool}:deactivate", {
+          params: { path: { name: props.serverName, tool } },
+        }),
+  {
+    // every bundle with the server shows the tool's serving state
+    invalidates: () => [
+      queryKeys.upstreamTools(props.serverName),
+      queryKeys.bundles,
+      queryKeys.catalogue,
+    ],
+  },
+);
+
+/** Take a tool out of service in every bundle, or put it back. */
+async function setActive(tool: string, activate: boolean) {
+  switching.value = tool;
+  try {
+    await runSwitch(tool, activate);
+  } finally {
+    switching.value = "";
+  }
+}
+
 defineExpose({ refresh });
 </script>
 
@@ -76,7 +106,9 @@ defineExpose({ refresh });
         refreshResult
       }}</span>
     </div>
-    <p v-if="error" class="text-red-600 text-sm" data-testid="error">{{ error }}</p>
+    <p v-if="error || switchError" class="text-red-600 text-sm" data-testid="error">
+      {{ error || switchError }}
+    </p>
     <div class="overflow-x-auto">
       <table class="wf-table" data-testid="tools-table">
         <thead>
@@ -85,21 +117,14 @@ defineExpose({ refresh });
             <th>Title</th>
             <th>Description</th>
             <th>Last seen</th>
+            <th />
           </tr>
         </thead>
         <tbody>
           <tr v-for="t in tools" :key="t.id" :data-testid="`tool-${t.name}`">
             <td>
               {{ t.name }}
-              <UBadge
-                v-if="t.stale"
-                icon="i-lucide-ghost"
-                color="warning"
-                variant="subtle"
-                title="The upstream no longer lists this tool, so no endpoint serves it; its curation is kept in case it returns"
-                :data-testid="`tool-stale-${t.name}`"
-                >stale</UBadge
-              >
+              <ToolServingBadge :serving="t.serving" :testid="`tool-${t.serving}-${t.name}`" />
               <ToolChangeBadge
                 v-if="t.changed"
                 :server-name="serverName"
@@ -107,14 +132,26 @@ defineExpose({ refresh });
                 :pending-changes="t.pending_changes"
                 :changed-since="t.changed_since"
                 :acknowledged-version="t.acknowledged_version"
+                :awaiting-approval="t.serving === 'awaiting_approval'"
               />
             </td>
             <td>{{ t.title }}</td>
             <td>{{ t.description }}</td>
             <td><TimestampText :value="t.last_seen_at" /></td>
+            <td>
+              <UButton
+                size="xs"
+                color="neutral"
+                variant="outline"
+                :loading="switching === t.name"
+                :data-testid="`tool-${t.deactivated_at ? 'activate' : 'deactivate'}-${t.name}`"
+                @click="setActive(t.name, Boolean(t.deactivated_at))"
+                >{{ t.deactivated_at ? "Activate" : "Deactivate" }}</UButton
+              >
+            </td>
           </tr>
           <tr v-if="tools.length === 0">
-            <td colspan="4" class="text-muted">No tools discovered.</td>
+            <td colspan="5" class="text-muted">No tools discovered.</td>
           </tr>
         </tbody>
       </table>

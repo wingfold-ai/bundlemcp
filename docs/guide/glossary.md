@@ -23,7 +23,10 @@ The vocabulary the rest of these pages assumes.
 | **Presented tool** | A tool as a client sees it on an endpoint, after curation, overrides and the profile transform. |
 | **Presented name** | The name the client calls, `server__tool` by default. The `__` separator is what lets the gateway route a call back to the right upstream. |
 | **Override** | A per-bundle change to a tool's presented name, description or annotations. Applied after the profile, so it always wins. |
-| **Changed tool** | A tool whose upstream definition changed since an admin last acknowledged it. Clients already see the new definition; the admin app shows the difference. See [Changed tools](/manage/servers#changed-tools). |
+| **Changed tool** | A tool whose upstream definition changed, or that the upstream started listing, since an admin last approved it. Under the default approval policy clients already see the new definition; under *require approval* they see nothing until it is approved. See [Changed tools](/manage/servers#changed-tools). |
+| **Approval policy** | Per server, or the gateway-wide default: whether a changed tool is served at once and flagged (`flag`) or withheld until an admin approves it (`require_approval`). See [Tool approval](/manage/servers#tool-approval). |
+| **Deactivated tool** | A tool an admin took out of service in every bundle, keeping its curation, until it is activated again. See [Deactivating a tool](/manage/servers#deactivating-a-tool). |
+| **Suspended server** | A server in `error` that is not served while the setting `suspend_unhealthy_servers` is on, until a probe reaches it again. See [Suspending failing servers](/manage/servers#suspending-failing-servers). |
 | **Curation** | Choosing which of a server's tools a bundle exposes. A tool disabled in the bundle does not exist for that bundle's clients. |
 | **Bundle prompt / bundle resource** | A prompt or document written on the bundle itself rather than offered by a member: context for the bundle's purpose, served by the gateway without contacting an upstream. A bundle prompt's name has no server prefix; a bundle resource is read as `bundle://resources/<name>`. See [Bundles](/manage/bundles#bundle-prompts-and-documents). |
 | **Catalogue** | What a signed-in non-administrator sees: the bundles they could connect a client to, and nothing else. |

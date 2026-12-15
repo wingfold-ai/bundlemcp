@@ -9,6 +9,7 @@ from bundlemcp.application.bootstrap.bootstrap_document import BootstrapDocument
 from bundlemcp.application.bootstrap.bootstrap_runner import BootstrapRunner
 from bundlemcp.domain.access.api_key_kind import ApiKeyKind
 from bundlemcp.domain.endpoints.profiles import ProfileCatalog
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.sha256_secret_hasher import Sha256SecretHasher
 from bundlemcp.infrastructure.memory.in_memory_unit_of_work import (
     InMemoryUnitOfWork,
@@ -32,6 +33,7 @@ def _runner(uow: InMemoryUnitOfWork, environ: dict[str, str] | None = None) -> B
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=HASHER,
         generator=SequentialSecretGenerator(),
         environ=environ or {},

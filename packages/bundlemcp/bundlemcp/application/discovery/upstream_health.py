@@ -3,7 +3,8 @@ import uuid
 import structlog
 
 from bundlemcp.application.contracts.live_state.failure_streak import FailureStreak
-from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWorkFactory
+from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork, UnitOfWorkFactory
+from bundlemcp.application.serving.bundle_invalidation import EVERY_LIST, invalidate_server_bundles
 from bundlemcp.application.serving.runtime_config import RuntimeConfig
 from bundlemcp.domain.servers.health_status import HealthStatus
 from bundlemcp.domain.servers.mcp_server import McpServer
@@ -20,6 +21,10 @@ class UpstreamHealth:
     server is marked ``error`` with the last message; the next answer resets
     the streak and heals it. Every source reports here: discovery probes and
     live calls alike.
+
+    When failing servers are suspended, a move between ``ok`` and ``error``
+    takes the server out of service or puts it back, so it also invalidates the
+    server's bundles: their clients list tools, prompts and resources again.
 
     Counting is best effort. When the streak cannot be read or written the
     failure is logged and health is left as it is; a call or a probe never
@@ -74,6 +79,7 @@ class UpstreamHealth:
             if server.health_status != before and await uow.servers.record_observations(
                 server.id, server.observations
             ):
+                await self.announce_suspension(uow, server, before)
                 await uow.commit()
 
     async def succeeded(self, server_id: uuid.UUID, known: HealthStatus) -> None:
@@ -90,9 +96,26 @@ class UpstreamHealth:
             return
         async with self._units.open() as uow:
             server = await uow.servers.get(server_id)
-            if (
-                server is not None
-                and await self.apply_success(server)
-                and await uow.servers.record_observations(server.id, server.observations)
+            if server is None:
+                return
+            before = server.health_status
+            if await self.apply_success(server) and await uow.servers.record_observations(
+                server.id, server.observations
             ):
+                await self.announce_suspension(uow, server, before)
                 await uow.commit()
+
+    async def announce_suspension(
+        self, uow: UnitOfWork, server: McpServer, before: HealthStatus
+    ) -> None:
+        """Invalidate the server's bundles when its health moved into or out of ``error``
+        while failing servers are suspended; the caller commits."""
+        moved = (before == HealthStatus.ERROR) != (server.health_status == HealthStatus.ERROR)
+        if moved and (await self._runtime_config.settings()).suspend_unhealthy_servers:
+            log.warning(
+                "health.server_suspended"
+                if server.health_status == HealthStatus.ERROR
+                else "health.server_resumed",
+                server=server.name,
+            )
+            await invalidate_server_bundles(uow, server.id, EVERY_LIST)

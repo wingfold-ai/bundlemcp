@@ -16,6 +16,7 @@ from bundlemcp.domain.access.principal import Principal
 from bundlemcp.domain.access.principal_kind import PrincipalKind
 from bundlemcp.domain.access.user import User
 from bundlemcp.domain.audit.audit_kind import AuditKind
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.upstream_oauth.client_identification import ClientIdentification
 from bundlemcp.domain.upstream_oauth.upstream_client_metadata import UpstreamClientMetadata
 from bundlemcp.domain.upstream_oauth.upstream_grant import UpstreamGrant
@@ -46,7 +47,9 @@ def uow() -> InMemoryUnitOfWork:
 
 
 def servers(uow) -> ServerService:
-    return ServerService(uow, discovery=NoopToolDiscovery(), public_base=PUBLIC_BASE)
+    return ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base=PUBLIC_BASE, serving=ToolServingSettings()
+    )
 
 
 def write(url: str, **fields) -> ServerUpsert:

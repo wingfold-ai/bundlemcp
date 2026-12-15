@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
 from bundlemcp.domain.servers.tool_change_kind import ToolChangeKind
+from bundlemcp.domain.servers.tool_serving import ToolServing
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 
 
 class ToolRead(BaseModel):
@@ -32,14 +34,25 @@ class ToolRead(BaseModel):
     acknowledged_version: int = Field(description="Version an admin last acknowledged as reviewed")
     changed: bool = Field(
         description="True while discovery has found a change to the tool that no admin has "
-        "acknowledged. Clients are served the newest definition either way"
+        "acknowledged. Under the 'flag' approval policy clients are served the newest "
+        "definition; under 'require_approval' the tool is not served until it is acknowledged"
     )
     changed_since: datetime | None = Field(
         description="When the oldest unacknowledged change was found; null when not changed"
     )
     pending_changes: list[ToolChangeKind] = Field(
         description="Every kind of change found since the last acknowledgement: text (title, "
-        "description or annotations), schema_additive, schema_breaking, removed or reappeared"
+        "description or annotations), schema_additive, schema_breaking, removed, reappeared or "
+        "added (first listed after the server's first discovery)"
+    )
+    deactivated_at: datetime | None = Field(
+        description="When an admin deactivated the tool; null while it is active. A "
+        "deactivated tool is served by no endpoint until it is activated again"
+    )
+    serving: ToolServing = Field(
+        description="Whether clients are served the tool and, if not, why: served, "
+        "server_suspended (its server is in error and failing servers are suspended), "
+        "deactivated, stale, or awaiting_approval (changed under the 'require_approval' policy)"
     )
     stale: bool = Field(
         description="True when the latest successful discovery of the server no longer listed "
@@ -53,7 +66,7 @@ class ToolRead(BaseModel):
     )
 
     @classmethod
-    def of(cls, tool: Tool, server: McpServer) -> ToolRead:
+    def of(cls, tool: Tool, server: McpServer, serving: ToolServingSettings) -> ToolRead:
         return cls(
             id=tool.id,
             server_id=tool.server_id,
@@ -69,6 +82,8 @@ class ToolRead(BaseModel):
             changed=tool.is_changed,
             changed_since=tool.changed_since,
             pending_changes=tool.pending_changes,
+            deactivated_at=tool.deactivated_at,
+            serving=ToolServing.of(server, tool, serving),
             stale=tool.is_stale,
             last_seen_at=tool.stale_since if tool.is_stale else server.last_discovered_at,
         )

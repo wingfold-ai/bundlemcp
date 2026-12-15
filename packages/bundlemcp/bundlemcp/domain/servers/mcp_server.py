@@ -18,6 +18,7 @@ from bundlemcp.domain.servers.server_capabilities import ServerCapabilities
 from bundlemcp.domain.servers.server_capability import ServerCapability
 from bundlemcp.domain.servers.server_changes import ServerChanges
 from bundlemcp.domain.servers.server_observations import ServerObservations
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 from bundlemcp.domain.shared.clock import utcnow
 
 
@@ -64,6 +65,11 @@ class McpServer(BaseModel):
         description="Whether prompt, resource and resource-template lists are served from the "
         "discovery snapshot: 'auto' when the server marked them public, or gave no scope and is "
         "sent nothing that depends on the caller; 'shared' always; 'live' never",
+    )
+    tool_approval_policy: ToolApprovalPolicy | None = Field(
+        default=None,
+        description="What clients are served while one of the server's tools has an unapproved "
+        "change; None inherits the gateway-wide default",
     )
     protocol_version: str | None = Field(
         default=None,
@@ -131,6 +137,8 @@ class McpServer(BaseModel):
             self.protocol_mode = changes.protocol_mode
         if changes.listing_snapshot is not None:
             self.listing_snapshot = changes.listing_snapshot
+        if changes.sets_tool_approval_policy:
+            self.tool_approval_policy = changes.tool_approval_policy
 
     @property
     def discovery_inputs(self) -> DiscoveryInputs:

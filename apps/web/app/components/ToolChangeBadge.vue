@@ -15,6 +15,8 @@ const props = defineProps<{
   pendingChanges: ToolChangeKind[];
   changedSince: string | null;
   acknowledgedVersion: number;
+  /** The server requires approval, so clients do not see the tool until it is approved. */
+  awaitingApproval?: boolean;
 }>();
 
 const CHANGE_LABEL: Record<ToolChangeKind, string> = {
@@ -23,6 +25,7 @@ const CHANGE_LABEL: Record<ToolChangeKind, string> = {
   schema_breaking: "schema breaking",
   removed: "removed",
   reappeared: "reappeared",
+  added: "new tool",
 };
 
 const api = useApi();
@@ -43,10 +46,31 @@ watch(open, async (isOpen) => {
   versions.value = result.data ?? [];
 });
 
-/** The reviewed version, or the oldest one still kept when it has been dropped since. */
-const before = computed(
-  () =>
-    versions.value.find((v) => v.version === props.acknowledgedVersion) ?? versions.value.at(-1),
+const added = computed(() => props.pendingChanges.includes("added"));
+
+/** The reviewed version, or the oldest one still kept when it has been dropped since.
+ * A new tool has none: its whole definition is shown against nothing. */
+const EMPTY: ToolVersionRead = {
+  version: 0,
+  title: null,
+  description: null,
+  input_schema: {},
+  output_schema: null,
+  annotations: null,
+  id: "",
+  changes: [],
+  first_seen_at: "",
+};
+const before = computed(() =>
+  added.value
+    ? EMPTY
+    : (versions.value.find((v) => v.version === props.acknowledgedVersion) ??
+      versions.value.at(-1)),
+);
+const dialogDescription = computed(() =>
+  props.awaitingApproval
+    ? "What discovery found since the tool was last approved. Clients do not see this tool until it is approved."
+    : "What discovery found since the tool was last approved. Clients are already served the new definition.",
 );
 const after = computed(() => versions.value[0]);
 
@@ -91,6 +115,7 @@ const { run, busy, error } = useAction(
       queryKeys.upstreamTools(props.serverName),
       queryKeys.changedTools,
       queryKeys.bundles,
+      queryKeys.catalogue,
     ],
   },
 );
@@ -103,19 +128,19 @@ async function acknowledge() {
 <template>
   <UModal
     v-model:open="open"
-    :title="`${serverName} / ${toolName} changed`"
-    description="What discovery found since the tool was last acknowledged. Clients are already served the new definition."
+    :title="`${serverName} / ${toolName} ${added ? 'is new' : 'changed'}`"
+    :description="dialogDescription"
   >
     <UBadge
       as="button"
       type="button"
       icon="i-lucide-file-diff"
-      :color="breaking ? 'error' : 'warning'"
+      :color="breaking || awaitingApproval ? 'error' : 'warning'"
       variant="subtle"
       class="cursor-pointer"
-      :title="`Changed: ${summary}`"
+      :title="awaitingApproval ? `Not served until approved: ${summary}` : `Changed: ${summary}`"
       :data-testid="`tool-changed-${toolName}`"
-      >changed</UBadge
+      >{{ awaitingApproval ? "awaiting approval" : "changed" }}</UBadge
     >
     <template #body>
       <div class="space-y-4" :data-testid="`tool-change-dialog-${toolName}`">
@@ -127,7 +152,7 @@ async function acknowledge() {
         </p>
         <p v-if="loadError" class="text-red-600 text-sm">{{ loadError }}</p>
         <p v-else-if="versions.length > 0 && sections.length === 0" class="text-sm text-muted">
-          The definition is the same as the acknowledged one; the tool was removed or came back.
+          The definition is the same as the approved one; the tool was removed or came back.
         </p>
         <section v-for="s in sections" :key="s.label" class="space-y-1">
           <h3 class="text-xs font-semibold uppercase text-muted">{{ s.label }}</h3>
@@ -152,7 +177,7 @@ async function acknowledge() {
       <div class="flex w-full justify-end gap-2">
         <UButton variant="ghost" @click="open = false">Close</UButton>
         <UButton :loading="busy" data-testid="acknowledge-tool" @click="acknowledge"
-          >Acknowledge</UButton
+          >Approve</UButton
         >
       </div>
     </template>

@@ -3,10 +3,13 @@ import uuid
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork
 from bundlemcp.application.errors import NotFoundError
 from bundlemcp.application.schemas import Page, ToolRead, ToolVersionRead
+from bundlemcp.application.serving.bundle_invalidation import invalidate_server_bundles
 from bundlemcp.domain.access.principal import Principal
 from bundlemcp.domain.audit.audit_record import AuditRecord
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_serving import ToolServing
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 
 TOOL_ACKNOWLEDGED = "tool.acknowledged"
 
@@ -14,12 +17,13 @@ TOOL_ACKNOWLEDGED = "tool.acknowledged"
 class ToolHistoryService:
     """What discovery recorded about how cached tools changed, and acknowledging it.
 
-    Acknowledging only records that an admin reviewed the current definition; what clients
-    are served does not depend on it.
+    Acknowledging records that an admin reviewed, and so approved, the current definition:
+    a tool that was awaiting approval is served from then on.
     """
 
-    def __init__(self, uow: UnitOfWork) -> None:
+    def __init__(self, uow: UnitOfWork, *, serving: ToolServingSettings) -> None:
         self._uow = uow
+        self._serving = serving
 
     async def versions(self, server_name: str, tool_name: str) -> list[ToolVersionRead]:
         """Every kept definition of the tool, newest first."""
@@ -31,7 +35,10 @@ class ToolHistoryService:
     ) -> ToolRead:
         """Record the tool's current definition as reviewed, against the acting caller."""
         server, tool = await self._tool(server_name, tool_name)
+        awaiting = ToolServing.of(server, tool, self._serving) == ToolServing.AWAITING_APPROVAL
         tool.acknowledge()
+        if awaiting:
+            await invalidate_server_bundles(self._uow, server.id)
         self._uow.tools.add(tool)
         self._uow.audit_records.add(
             AuditRecord.management_event(
@@ -42,7 +49,7 @@ class ToolHistoryService:
             ).model_copy(update={"server_name": server.name, "tool_name": tool.name})
         )
         await self._uow.commit()
-        return ToolRead.of(tool, server)
+        return ToolRead.of(tool, server, self._serving)
 
     async def changed(self, *, offset: int, limit: int) -> Page[ToolRead]:
         """The tools with an unacknowledged change, across every server, oldest change first."""
@@ -57,7 +64,7 @@ class ToolHistoryService:
             page_slice,
             offset=offset,
             limit=limit,
-            read=lambda tool: ToolRead.of(tool, servers[tool.server_id]),
+            read=lambda tool: ToolRead.of(tool, servers[tool.server_id], self._serving),
         )
 
     async def _tool(self, server_name: str, tool_name: str) -> tuple[McpServer, Tool]:

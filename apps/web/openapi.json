@@ -1040,6 +1040,17 @@
             "title": "Static Headers",
             "type": "object"
           },
+          "tool_approval_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolApprovalPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What clients are served while one of this server's tools has a change no admin has approved: 'flag' serves the new definition and marks the tool, 'require_approval' serves the tool only once an admin approves it. Null inherits the gateway-wide setting tool_approval_policy. Omitted on create it is null; omitted on update, the stored value is kept. Changing it does not contact the server"
+          },
           "transport": {
             "anyOf": [
               {
@@ -1620,6 +1631,10 @@
             "title": "Server Name",
             "type": "string"
           },
+          "serving": {
+            "$ref": "#/components/schemas/ToolServing",
+            "description": "Whether the owning server's tool is served at all, before this bundle's curation, and if not, why: served, server_suspended, deactivated, stale or awaiting_approval"
+          },
           "stale": {
             "description": "True when the latest successful discovery of the owning server no longer listed the tool. A stale tool is not served but keeps this curation, and is served with it again if the server lists it again",
             "title": "Stale",
@@ -1658,6 +1673,7 @@
           "override_description",
           "override_annotations",
           "stale",
+          "serving",
           "changed",
           "changed_since",
           "pending_changes",
@@ -4261,6 +4277,23 @@
             "title": "Static Header Names",
             "type": "array"
           },
+          "suspended": {
+            "default": false,
+            "description": "True while the server is not served at all because its health is error and the setting suspend_unhealthy_servers is on; it is served again after its next successful probe",
+            "title": "Suspended",
+            "type": "boolean"
+          },
+          "tool_approval_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolApprovalPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What clients are served while one of the server's tools has an unapproved change: 'flag' (the new definition, marked) or 'require_approval' (nothing until approved); null inherits the gateway-wide setting tool_approval_policy"
+          },
           "updated_at": {
             "description": "When the server was last changed",
             "format": "date-time",
@@ -4284,6 +4317,7 @@
           "send_identity_header",
           "protocol_mode",
           "listing_snapshot",
+          "tool_approval_policy",
           "protocol_version",
           "health_status",
           "last_error",
@@ -4390,6 +4424,17 @@
             "title": "Static Headers",
             "type": "object"
           },
+          "tool_approval_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolApprovalPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What clients are served while one of this server's tools has a change no admin has approved: 'flag' serves the new definition and marks the tool, 'require_approval' serves the tool only once an admin approves it. Null inherits the gateway-wide setting tool_approval_policy. Omitted on create it is null; omitted on update, the stored value is kept. Changing it does not contact the server"
+          },
           "transport": {
             "anyOf": [
               {
@@ -4416,6 +4461,15 @@
         "title": "ServerUpsert",
         "type": "object"
       },
+      "ToolApprovalPolicy": {
+        "description": "What clients are served while a tool has a change no admin has approved yet.",
+        "enum": [
+          "flag",
+          "require_approval"
+        ],
+        "title": "ToolApprovalPolicy",
+        "type": "string"
+      },
       "ToolChangeKind": {
         "description": "What kind of change discovery found in a cached tool.",
         "enum": [
@@ -4423,7 +4477,8 @@
           "schema_additive",
           "schema_breaking",
           "removed",
-          "reappeared"
+          "reappeared",
+          "added"
         ],
         "title": "ToolChangeKind",
         "type": "string"
@@ -4537,7 +4592,7 @@
             "title": "Annotations"
           },
           "changed": {
-            "description": "True while discovery has found a change to the tool that no admin has acknowledged. Clients are served the newest definition either way",
+            "description": "True while discovery has found a change to the tool that no admin has acknowledged. Under the 'flag' approval policy clients are served the newest definition; under 'require_approval' the tool is not served until it is acknowledged",
             "title": "Changed",
             "type": "boolean"
           },
@@ -4553,6 +4608,19 @@
             ],
             "description": "When the oldest unacknowledged change was found; null when not changed",
             "title": "Changed Since"
+          },
+          "deactivated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an admin deactivated the tool; null while it is active. A deactivated tool is served by no endpoint until it is activated again",
+            "title": "Deactivated At"
           },
           "description": {
             "anyOf": [
@@ -4610,7 +4678,7 @@
             "title": "Output Schema"
           },
           "pending_changes": {
-            "description": "Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed or reappeared",
+            "description": "Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed, reappeared or added (first listed after the server's first discovery)",
             "items": {
               "$ref": "#/components/schemas/ToolChangeKind"
             },
@@ -4627,6 +4695,10 @@
             "description": "Name of the server that provides the tool",
             "title": "Server Name",
             "type": "string"
+          },
+          "serving": {
+            "$ref": "#/components/schemas/ToolServing",
+            "description": "Whether clients are served the tool and, if not, why: served, server_suspended (its server is in error and failing servers are suspended), deactivated, stale, or awaiting_approval (changed under the 'require_approval' policy)"
           },
           "stale": {
             "description": "True when the latest successful discovery of the server no longer listed the tool. A stale tool is not served by any endpoint but keeps its curation; it is served again if the server lists it again, and a refresh with prune deletes it",
@@ -4666,11 +4738,25 @@
           "changed",
           "changed_since",
           "pending_changes",
+          "deactivated_at",
+          "serving",
           "stale",
           "last_seen_at"
         ],
         "title": "ToolRead",
         "type": "object"
+      },
+      "ToolServing": {
+        "description": "Whether a cached tool is served to clients and, if not, why.",
+        "enum": [
+          "served",
+          "server_suspended",
+          "deactivated",
+          "stale",
+          "awaiting_approval"
+        ],
+        "title": "ToolServing",
+        "type": "string"
       },
       "ToolVersionRead": {
         "description": "One definition a tool has had, as discovery first saw it.",
@@ -8579,7 +8665,7 @@
     },
     "/api/v1/upstreams/{name}/tools/{tool}:acknowledge": {
       "post": {
-        "description": "Record the tool's current definition as reviewed; clears its changed marker.",
+        "description": "Approve the tool's current definition: clears its changed marker, and a tool that\nwas awaiting approval is served from then on.",
         "operationId": "acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post",
         "parameters": [
           {
@@ -8624,6 +8710,112 @@
           }
         },
         "summary": "Acknowledge Tool",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "upstreams:write"
+      }
+    },
+    "/api/v1/upstreams/{name}/tools/{tool}:activate": {
+      "post": {
+        "description": "Serve a deactivated tool again, with its curation in every bundle.",
+        "operationId": "activate_tool_api_v1_upstreams__name__tools__tool__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tool",
+            "required": true,
+            "schema": {
+              "title": "Tool",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Tool",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "upstreams:write"
+      }
+    },
+    "/api/v1/upstreams/{name}/tools/{tool}:deactivate": {
+      "post": {
+        "description": "Stop serving the tool in every bundle, keeping its curation, until it is activated.",
+        "operationId": "deactivate_tool_api_v1_upstreams__name__tools__tool__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tool",
+            "required": true,
+            "schema": {
+              "title": "Tool",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deactivate Tool",
         "tags": [
           "upstreams"
         ],

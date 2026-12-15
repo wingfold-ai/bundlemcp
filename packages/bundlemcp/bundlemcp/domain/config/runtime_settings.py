@@ -1,5 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
+
 KIB = 1024
 MIB = 1024 * KIB
 
@@ -79,3 +82,22 @@ class RuntimeSettings(BaseModel):
         ge=1,
         description="Seconds an unused pooled upstream session is kept before it is closed",
     )
+    tool_approval_policy: ToolApprovalPolicy = Field(
+        default=ToolApprovalPolicy.FLAG,
+        description="What clients are served while a tool has an unapproved change, for every "
+        "server that sets no policy of its own: 'flag' serves the new definition and marks the "
+        "tool, 'require_approval' serves the tool only once an admin approves it",
+    )
+    suspend_unhealthy_servers: bool = Field(
+        default=False,
+        description="Whether a server whose health is error is kept from clients (tools, prompts "
+        "and resources) until a probe reaches it again",
+    )
+
+    @property
+    def tool_serving(self) -> ToolServingSettings:
+        """The settings that decide which cached tools are served."""
+        return ToolServingSettings(
+            tool_approval_policy=self.tool_approval_policy,
+            suspend_unhealthy_servers=self.suspend_unhealthy_servers,
+        )

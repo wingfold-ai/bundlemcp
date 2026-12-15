@@ -9,11 +9,12 @@ from bundlemcp.domain.bundles.bundle_tool import BundleTool
 from bundlemcp.domain.bundles.curation_filter import CurationFilter
 from bundlemcp.domain.bundles.override_stage import OverrideStage
 from bundlemcp.domain.bundles.profile_stage import ProfileStage
-from bundlemcp.domain.bundles.stale_tool_filter import StaleToolFilter
+from bundlemcp.domain.bundles.serving_gate import ServingGate
 from bundlemcp.domain.endpoints.endpoint_profile import EndpointProfile
 from bundlemcp.domain.endpoints.profiles import ProfileCatalog
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 
 SERVER = McpServer(name="fs", url="http://fs/mcp")
 TOOL = Tool(
@@ -25,10 +26,11 @@ TOOL = Tool(
     schema_hash="h",
 )
 CATALOG = ProfileCatalog.builtin()
+SERVING = ToolServingSettings()
 
 
 def pipeline(profile: EndpointProfile) -> ToolChain:
-    return ToolChain.for_endpoint(CATALOG.get(profile))
+    return ToolChain.for_endpoint(CATALOG.get(profile), SERVING)
 
 
 def test_default_profile_keeps_annotations_and_prefixes_the_name():
@@ -60,12 +62,12 @@ def test_curation_overrides_win_over_the_profile_and_can_disable():
 
 
 def test_ep13_stage_order():
-    """Stale and curation filters first, the profile next, the overrides last so they win
-    (BND-15, UPS-19)."""
+    """The serving gate and the curation filter first, the profile next, the overrides last so
+    they win (BND-15, UPS-19, UPS-47)."""
     stages = pipeline(EndpointProfile.WRITE_AS_READ).stages
     assert all(isinstance(s, PresentationStage) for s in stages)
     assert [type(s.stage) for s in stages] == [
-        StaleToolFilter,
+        ServingGate,
         CurationFilter,
         ProfileStage,
         OverrideStage,
@@ -94,5 +96,5 @@ def test_bnd13_a_disabled_tool_never_reaches_the_profile():
             return tool
 
     disabled = BundleTool(bundle_id=uuid.uuid4(), tool_id=TOOL.id, enabled=False)
-    assert ToolChain.for_endpoint(Recording()).present(SERVER, TOOL, disabled) is None
+    assert ToolChain.for_endpoint(Recording(), SERVING).present(SERVER, TOOL, disabled) is None
     assert seen == []

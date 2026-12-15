@@ -343,6 +343,7 @@ class CompositionRoot:
             connections=upstream_tokens or NoUpstreamConnections(),
             profiles=profiles,
             public_base=settings.public_base,
+            serving=(await runtime_config.settings()).tool_serving,
             hasher=hasher,
             generator=generator,
         ).run(settings)

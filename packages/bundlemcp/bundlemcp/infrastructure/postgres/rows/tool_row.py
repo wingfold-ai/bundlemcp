@@ -57,6 +57,11 @@ class ToolRow(SQLModel, table=True):
         "None while the server lists it. A stale tool is not served but keeps its curation, "
         "and is served again if the server lists it again",
     )
+    deactivated_at: datetime | None = Field(
+        default=None,
+        sa_column=timestamp_column(nullable=True),
+        description="When an admin took the tool out of service; None while it is active",
+    )
     version: int = Field(
         default=1,
         sa_column=Column(Integer, nullable=False, server_default=text("1")),

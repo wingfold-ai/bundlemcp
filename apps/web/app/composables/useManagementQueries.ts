@@ -31,6 +31,16 @@ export function useChangedTools() {
   );
 }
 
+/** The runtime settings in effect: stored overrides over the defaults, by key. */
+export function useConfig() {
+  const api = useApi();
+  return useQuery<Record<string, unknown>>(
+    queryKeys.config,
+    async () => unwrap(await api.GET("/api/v1/config")) as Record<string, unknown>,
+    { default: () => ({}) },
+  );
+}
+
 export function useBundles() {
   const api = useApi();
   return useQuery<BundleRead[]>(

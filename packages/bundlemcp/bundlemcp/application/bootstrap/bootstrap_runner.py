@@ -19,6 +19,7 @@ from bundlemcp.application.management.api_key_service import ApiKeyService
 from bundlemcp.application.management.config_import_service import ConfigImportService
 from bundlemcp.application.settings.settings import Settings
 from bundlemcp.domain.endpoints.profiles.profile_catalog import ProfileCatalog
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.secret_generator import SecretGenerator
 from bundlemcp.domain.shared.secret_hasher import SecretHasher
 
@@ -50,6 +51,7 @@ class BootstrapRunner:
         connections: UpstreamConnectionRegistry,
         profiles: ProfileCatalog,
         public_base: str,
+        serving: ToolServingSettings,
         hasher: SecretHasher,
         generator: SecretGenerator,
         environ: Mapping[str, str] = os.environ,
@@ -61,6 +63,7 @@ class BootstrapRunner:
         self._connections = connections
         self._profiles = profiles
         self._public_base = public_base
+        self._serving = serving
         self._hasher = hasher
         self._generator = generator
         self._environ = environ
@@ -79,6 +82,7 @@ class BootstrapRunner:
             connections=self._connections,
             profiles=self._profiles,
             public_base=self._public_base,
+            serving=self._serving,
         )
         async with self._units.open() as uow, uow.atomic():
             # the import route's code path, failing on the first resource that cannot apply

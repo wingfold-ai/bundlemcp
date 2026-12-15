@@ -14,7 +14,9 @@ LATER = datetime(2026, 10, 2, tzinfo=UTC)
 
 
 def _cache(*names: str) -> dict[str, Tool]:
-    staged = sync_tools(SERVER, {}, [ProbedTool(name=n) for n in names], FIRST).staged
+    staged = sync_tools(
+        SERVER, {}, [ProbedTool(name=n) for n in names], FIRST, first_discovery=True
+    ).staged
     return {entry.tool.name: entry.tool for entry in staged}
 
 
@@ -54,13 +56,28 @@ def test_ups19_vanish_and_reappear_are_changes():
 # --- the definition history, change classification and the changed marker ---------------------
 
 
-def test_ups43_new_tool_gets_version_one_unclassified():
-    """UPS-43: a tool seen for the first time starts its history at version 1, unmarked."""
-    sync = sync_tools(SERVER, {}, [ProbedTool(name="alpha", description="A")], FIRST)
+def test_ups43_ups47_first_discovery_tool_gets_version_one_unclassified():
+    """UPS-43/UPS-47: a tool of the server's first discovery starts its history at version 1,
+    unclassified and approved."""
+    probed = [ProbedTool(name="alpha", description="A")]
+    sync = sync_tools(SERVER, {}, probed, FIRST, first_discovery=True)
     [entry] = sync.staged
     assert entry.version is not None and entry.version.version == 1
     assert entry.version.description == "A" and entry.version.changes == []
     assert entry.changes == [] and not entry.tool.is_changed
+
+
+def test_ups44_ups47_tool_new_to_a_discovered_server_is_added():
+    """UPS-44/UPS-47: a tool first listed after the server's first discovery is version 1,
+    classified added, and marked changed."""
+    cache = _cache("alpha")
+    probed = [ProbedTool(name="alpha"), ProbedTool(name="export", description="E")]
+    [entry] = sync_tools(SERVER, cache, probed, LATER).staged
+    assert entry.tool.name == "export" and entry.changes == ["added"]
+    assert entry.version is not None and entry.version.version == 1
+    assert entry.version.changes == ["added"]
+    assert entry.tool.is_changed and entry.tool.changed_since == LATER
+    assert entry.tool.pending_changes == ["added"] and entry.served_differently
 
 
 def test_ups43_redefined_tool_gets_the_next_version_and_is_marked_changed():

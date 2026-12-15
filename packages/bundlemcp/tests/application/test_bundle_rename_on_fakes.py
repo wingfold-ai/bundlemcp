@@ -4,6 +4,7 @@ import pytest
 from bundlemcp.application.errors import ConflictError
 from bundlemcp.application.management.bundle_service import BundleService
 from bundlemcp.application.schemas import BundleUpsert
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.infrastructure.memory.in_memory_unit_of_work import InMemoryUnitOfWork
 
 
@@ -11,7 +12,7 @@ async def test_bnd10_rename_announces_both_names():
     """BND-10: a rename publishes a bundle change under the old and the new name, so streams
     keyed on either hear that the tool list changed."""
     uow = InMemoryUnitOfWork()
-    bundles = BundleService(uow, public_base="http://gw")
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     created = await bundles.upsert(BundleUpsert(name="b1"))
     uow.published.clear()
 
@@ -24,7 +25,7 @@ async def test_bnd10_rename_announces_both_names():
 async def test_bnd10_refused_rename_publishes_nothing():
     """BND-10: a rename refused for want of force changes and announces nothing."""
     uow = InMemoryUnitOfWork()
-    bundles = BundleService(uow, public_base="http://gw")
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     await bundles.upsert(BundleUpsert(name="b1"))
     uow.published.clear()
 

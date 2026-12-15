@@ -89,6 +89,7 @@ class ConfigExportService:
             send_identity_header=server.send_identity_header,
             protocol_mode=server.protocol_mode,
             listing_snapshot=server.listing_snapshot,
+            tool_approval_policy=server.tool_approval_policy,
             upstream_oauth=await self._client(server, include_secrets),
         )
 

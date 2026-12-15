@@ -85,3 +85,4 @@ Indexed from [arc42 §9](../arc42/09-architecture-decisions.md); process rules i
 | [0066](0066-scoped-service-keys.md) | Service keys can be limited to scopes, and every management route declares one | accepted |
 | [0069](0069-docs-slideshows-from-end-to-end-tests.md) | Docs slideshows are recorded by end-to-end tests, in light and dark | accepted |
 | [0070](0070-tool-definition-history.md) | Every tool definition is kept, classified, and marked until an admin acknowledges it | accepted |
+| [0071](0071-tool-approval-and-deactivation.md) | Tool approval is a serving-time policy; deactivation and suspension sit beside it | accepted |

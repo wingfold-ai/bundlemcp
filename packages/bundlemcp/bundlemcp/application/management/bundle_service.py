@@ -34,11 +34,13 @@ from bundlemcp.domain.servers.self_reference import (
     self_reference_refusal,
 )
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_serving import ToolServing
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.resource_names import resource_name
 
 
 class BundleService(NamedResourceService[Bundle, BundleRead]):
-    def __init__(self, uow: UnitOfWork, *, public_base: str) -> None:
+    def __init__(self, uow: UnitOfWork, *, public_base: str, serving: ToolServingSettings) -> None:
         super().__init__(
             uow, repo=uow.bundles, read_model=BundleRead, entity_type="bundle", label="bundle"
         )
@@ -49,6 +51,7 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
         self._policy = PerUserUpstreamCheck(uow)
         self._names = PresentedNameCheck(uow)
         self._public_base = public_base
+        self._serving = serving
 
     async def upsert(self, body: BundleUpsert) -> BundleRead:
         bundle = await self._by_name(body.name)
@@ -107,8 +110,9 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
     async def list_tools(self, name: str) -> list[BundleToolRead]:
         """Curation view: every member server's tools with this bundle's overrides.
 
-        Stale tools are included and flagged, because their curation still
-        applies if they come back. Tools are grouped by member, in member order.
+        Tools that are not served (stale, deactivated, awaiting approval, or of a
+        suspended server) are included and say why, because their curation still
+        applies once they are served again. Tools are grouped by member, in member order.
         """
         bundle = await self._get(name)
         server_by_id = {server.id: (server, m) for server, m in await self._members(bundle)}
@@ -137,7 +141,7 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
         served = [
             tool
             for tool in await self.list_tools(bundle.name)
-            if tool.enabled and tool.member_enabled and not tool.stale
+            if tool.enabled and tool.member_enabled and tool.serving == ToolServing.SERVED
         ]
         return [
             CatalogueToolRead(
@@ -149,9 +153,8 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
             for tool in served
         ]
 
-    @staticmethod
     def _tool_read(
-        tool: Tool, server: McpServer, membership: BundleServer, curation: BundleTool | None
+        self, tool: Tool, server: McpServer, membership: BundleServer, curation: BundleTool | None
     ) -> BundleToolRead:
         override_name = curation.override_name if curation else None
         return BundleToolRead(
@@ -168,6 +171,7 @@ class BundleService(NamedResourceService[Bundle, BundleRead]):
             override_description=curation.override_description if curation else None,
             override_annotations=curation.override_annotations if curation else None,
             stale=tool.is_stale,
+            serving=ToolServing.of(server, tool, self._serving),
             changed=tool.is_changed,
             changed_since=tool.changed_since,
             pending_changes=tool.pending_changes,

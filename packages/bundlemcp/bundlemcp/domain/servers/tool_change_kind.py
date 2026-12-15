@@ -14,3 +14,5 @@ class ToolChangeKind(StrEnum):
     REMOVED = "removed"
     # the server lists a tool again that it had stopped listing
     REAPPEARED = "reappeared"
+    # the server lists a tool for the first time, after its first discovery
+    ADDED = "added"

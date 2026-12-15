@@ -4,6 +4,7 @@ from bundlemcp.domain.servers.identity_mode import IdentityMode
 from bundlemcp.domain.servers.listing_snapshot_mode import ListingSnapshotMode
 from bundlemcp.domain.servers.protocol_mode import ProtocolMode
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 
 
 class ServerChanges(BaseModel):
@@ -50,4 +51,14 @@ class ServerChanges(BaseModel):
         default=None,
         description="Whether listings are served from the discovery snapshot; None keeps the "
         "stored value",
+    )
+    tool_approval_policy: ToolApprovalPolicy | None = Field(
+        default=None,
+        description="What clients are served while a tool has an unapproved change; None "
+        "inherits the gateway-wide default",
+    )
+    sets_tool_approval_policy: bool = Field(
+        default=True,
+        description="Whether the write states the approval policy; when not, the stored one is "
+        "kept, since None already means inherit",
     )

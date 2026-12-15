@@ -24,6 +24,7 @@ from bundlemcp.domain.servers.connection_state import ConnectionState
 from bundlemcp.domain.servers.identity_mode import IdentityMode
 from bundlemcp.domain.servers.probed_tool import ProbedTool
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.sha256_secret_hasher import Sha256SecretHasher
 from bundlemcp.domain.shared.system_clock import SystemClock
 from bundlemcp.infrastructure.memory.in_memory_unit_of_work import (
@@ -44,7 +45,9 @@ def uow() -> InMemoryUnitOfWork:
 
 async def test_server_upsert_is_idempotent_and_publishes_invalidation(uow):
     """UPS-1/SES-17: the second upsert updates in place and each commit announces the change."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     first = await servers.upsert(ServerUpsert(name="echo", url="http://echo/mcp"))
     second = await servers.upsert(
         ServerUpsert(name="echo", url="http://echo/mcp", description="renamed")
@@ -57,8 +60,10 @@ async def test_server_upsert_is_idempotent_and_publishes_invalidation(uow):
 
 async def test_rename_of_a_bundle_member_needs_force(uow):
     """UPS-5: renaming a member changes client-visible tool names, so it must be acknowledged."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
-    bundles = BundleService(uow, public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     await servers.upsert(ServerUpsert(name="echo", url="http://echo/mcp"))
     await bundles.upsert(BundleUpsert(name="demo"))
     await bundles.set_member("demo", "echo", BundleServerUpdate())
@@ -70,8 +75,10 @@ async def test_rename_of_a_bundle_member_needs_force(uow):
 
 async def test_anonymous_endpoint_cannot_expose_a_per_user_upstream(uow):
     """UPS-30 at the endpoint edge, checked through the ports alone."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
-    bundles = BundleService(uow, public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     endpoints = EndpointService(uow, profiles=ProfileCatalog.builtin())
     await servers.upsert(
         ServerUpsert(
@@ -138,6 +145,7 @@ async def test_bootstrap_discovers_its_servers_after_the_commit(uow):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).apply(document)
@@ -161,6 +169,7 @@ async def test_failed_bootstrap_probes_nothing(uow):
             connections=NoUpstreamConnections(),
             profiles=ProfileCatalog.builtin(),
             public_base="http://gw",
+            serving=ToolServingSettings(),
             hasher=Sha256SecretHasher(),
             generator=SequentialSecretGenerator(),
         ).apply(document)
@@ -177,7 +186,9 @@ async def _mark_reachable(uow: InMemoryUnitOfWork, name: str) -> None:
 async def test_unchanged_upsert_of_a_working_server_does_not_probe(uow):
     """UPS-2: re-applying the same config to a reachable server stays off the upstream."""
     discovery = CommitAwareDiscovery(uow)
-    servers = ServerService(uow, discovery=discovery, public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=discovery, public_base="http://gw", serving=ToolServingSettings()
+    )
     body = ServerUpsert(name="echo", url="http://echo/mcp", forward_headers={"x-a": "x-a"})
     await servers.upsert(body)
     await _mark_reachable(uow, "echo")
@@ -200,7 +211,9 @@ async def test_unchanged_upsert_of_a_working_server_does_not_probe(uow):
 async def test_upsert_that_changes_discovery_inputs_probes(uow, change):
     """UPS-2: a change to how the upstream is reached is probed again."""
     discovery = CommitAwareDiscovery(uow)
-    servers = ServerService(uow, discovery=discovery, public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=discovery, public_base="http://gw", serving=ToolServingSettings()
+    )
     body = ServerUpsert(name="echo", url="http://echo/mcp")
     await servers.upsert(body)
     await _mark_reachable(uow, "echo")
@@ -211,7 +224,9 @@ async def test_upsert_that_changes_discovery_inputs_probes(uow, change):
 async def test_unchanged_upsert_retries_a_server_whose_last_probe_failed(uow):
     """UPS-2: re-applying a config still retries a server that was never reached."""
     discovery = CommitAwareDiscovery(uow)
-    servers = ServerService(uow, discovery=discovery, public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=discovery, public_base="http://gw", serving=ToolServingSettings()
+    )
     body = ServerUpsert(name="echo", url="http://echo/mcp")
     await servers.upsert(body)
     await servers.upsert(body)
@@ -231,6 +246,7 @@ async def test_reapplied_bootstrap_does_not_probe_working_servers(uow):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -256,6 +272,7 @@ async def test_bootstrap_document_lands_in_one_commit(uow):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).apply(document)
@@ -278,10 +295,10 @@ class ScriptedProbe:
 
 async def _discovered_member(uow) -> tuple[DiscoveryService, ScriptedProbe, uuid.UUID]:
     """Server echo, probed once with tools alpha and beta, as a member of bundle demo."""
-    await ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw").upsert(
-        ServerUpsert(name="echo", url="http://echo/mcp")
-    )
-    bundles = BundleService(uow, public_base="http://gw")
+    await ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    ).upsert(ServerUpsert(name="echo", url="http://echo/mcp"))
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     await bundles.upsert(BundleUpsert(name="demo"))
     await bundles.set_member("demo", "echo", BundleServerUpdate())
     probe = ScriptedProbe("alpha", "beta")
@@ -323,7 +340,9 @@ async def test_bnd17_catalogue_leaves_out_stale_tools(uow):
     await discovery.discover(server_id)
 
     bundle = await uow.bundles.by_name("demo")
-    catalogue = await BundleService(uow, public_base="http://gw").catalogue_tools(bundle.id)
+    catalogue = await BundleService(
+        uow, public_base="http://gw", serving=ToolServingSettings()
+    ).catalogue_tools(bundle.id)
 
     assert [tool.name for tool in catalogue] == ["echo__alpha"]
 
@@ -331,10 +350,12 @@ async def test_bnd17_catalogue_leaves_out_stale_tools(uow):
 async def test_bnd1_bootstrap_sets_order(uow):
     """BND-1: a bootstrap document's member list sets the order of the members it names; a
     member it does not name follows them."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     for name in ("alpha", "extra", "zeta"):
         await servers.upsert(ServerUpsert(name=name, url=f"http://{name}/mcp"))
-    bundles = BundleService(uow, public_base="http://gw")
+    bundles = BundleService(uow, public_base="http://gw", serving=ToolServingSettings())
     await bundles.upsert(BundleUpsert(name="demo"))
     await bundles.set_member("demo", "extra", BundleServerUpdate())
 
@@ -348,11 +369,14 @@ async def test_bnd1_bootstrap_sets_order(uow):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).apply(document)
 
-    members = await BundleService(uow, public_base="http://gw").list_members("demo")
+    members = await BundleService(
+        uow, public_base="http://gw", serving=ToolServingSettings()
+    ).list_members("demo")
     assert [m.server_name for m in members] == ["zeta", "alpha", "extra"]
 
 
@@ -366,8 +390,10 @@ GATEWAY = "https://gw.example.com"
 )
 async def test_bnd5_own_endpoint_is_refused_as_a_member(uow, url):
     """BND-5: adding the gateway itself to a bundle is a conflict, and nothing is stored."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base=GATEWAY)
-    bundles = BundleService(uow, public_base=GATEWAY)
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base=GATEWAY, serving=ToolServingSettings()
+    )
+    bundles = BundleService(uow, public_base=GATEWAY, serving=ToolServingSettings())
     await servers.upsert(ServerUpsert(name="loop", url=url))  # a non-member may point anywhere
     await bundles.upsert(BundleUpsert(name="b1"))
     with pytest.raises(ConflictError, match="BND-5"):
@@ -376,8 +402,10 @@ async def test_bnd5_own_endpoint_is_refused_as_a_member(uow, url):
 
 
 async def test_bnd5_other_paths_and_hosts_are_members_like_any_other(uow):
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base=GATEWAY)
-    bundles = BundleService(uow, public_base=GATEWAY)
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base=GATEWAY, serving=ToolServingSettings()
+    )
+    bundles = BundleService(uow, public_base=GATEWAY, serving=ToolServingSettings())
     await bundles.upsert(BundleUpsert(name="b1"))
     for name, url in (
         ("weather", "https://gw.example.com/tools/weather/mcp"),
@@ -390,8 +418,10 @@ async def test_bnd5_other_paths_and_hosts_are_members_like_any_other(uow):
 
 async def test_bnd5_a_members_url_cannot_be_changed_to_the_gateway(uow):
     """BND-5: the URL change is refused and the stored URL stays as it was."""
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base=GATEWAY)
-    bundles = BundleService(uow, public_base=GATEWAY)
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base=GATEWAY, serving=ToolServingSettings()
+    )
+    bundles = BundleService(uow, public_base=GATEWAY, serving=ToolServingSettings())
     await servers.upsert(ServerUpsert(name="weather", url="http://weather/mcp"))
     await bundles.upsert(BundleUpsert(name="b1"))
     await bundles.set_member("b1", "weather", BundleServerUpdate())

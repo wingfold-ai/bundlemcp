@@ -8,6 +8,7 @@ from bundlemcp.application.errors import PreconditionError
 from bundlemcp.application.serving.runtime_config import RuntimeConfig
 from bundlemcp.domain.endpoints.profiles import ProfileCatalog
 from bundlemcp.domain.servers.protocol_mode import NegotiationMode
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.sha256_secret_hasher import Sha256SecretHasher
 from bundlemcp.domain.shared.system_clock import SystemClock
 from bundlemcp.infrastructure.crypto.token_cipher import TokenCipher
@@ -69,6 +70,7 @@ async def test_upstream_oauth_client_is_applied_with_the_server(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -94,6 +96,7 @@ async def test_upstream_oauth_client_needs_encryption_keys(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -113,6 +116,7 @@ async def test_apply_is_idempotent(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -181,6 +185,7 @@ async def test_inline_json_document_is_applied_after_the_file(engine, redis, tmp
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).run(settings)
@@ -219,6 +224,7 @@ async def test_fresh_bootstrap_serves_discovered_tools(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).apply(BootstrapDocument(**DOC))
@@ -253,6 +259,7 @@ async def test_failing_discovery_does_not_fail_a_strict_bootstrap(engine, redis)
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     ).run(settings)
@@ -316,6 +323,7 @@ async def test_bnd5_a_bootstrap_document_cannot_make_the_gateway_a_member(engine
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -340,6 +348,7 @@ async def test_mgmt10_an_unknown_scope_lands_nothing_of_the_document(engine, red
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
         environ={"CI_KEY": "bmcp_sk_" + "c" * 43},
@@ -362,6 +371,7 @@ async def test_ups10_bootstrap_document_may_use_the_legacy_alias(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )
@@ -401,6 +411,7 @@ async def test_doc18_the_metamcp_migration_example_applies(engine, redis):
         connections=NoUpstreamConnections(),
         profiles=ProfileCatalog.builtin(),
         public_base="http://gw",
+        serving=ToolServingSettings(),
         hasher=Sha256SecretHasher(),
         generator=SequentialSecretGenerator(),
     )

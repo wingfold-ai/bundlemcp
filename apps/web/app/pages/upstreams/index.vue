@@ -52,7 +52,7 @@ async function onCreated(name: string) {
                 color="warning"
                 variant="subtle"
                 class="ml-2"
-                :title="`${changedCount[s.name]} tool(s) changed since an admin last acknowledged them`"
+                :title="`${changedCount[s.name]} tool(s) changed since an admin last approved them`"
                 :data-testid="`changed-count-${s.name}`"
                 >{{ changedCount[s.name] }} changed</UBadge
               >
@@ -136,6 +136,16 @@ async function onCreated(name: string) {
                 :color="healthColor(s.health_status)"
                 variant="subtle"
                 >{{ s.health_status }}</UBadge
+              >
+              <UBadge
+                v-if="s.suspended"
+                icon="i-lucide-circle-pause"
+                color="error"
+                variant="subtle"
+                class="ml-1"
+                title="In error while failing servers are suspended: none of its tools, prompts or resources are served until a probe reaches it again"
+                :data-testid="`suspended-${s.name}`"
+                >suspended</UBadge
               >
             </td>
             <td class="text-muted"><TimestampText :value="s.updated_at" /></td>

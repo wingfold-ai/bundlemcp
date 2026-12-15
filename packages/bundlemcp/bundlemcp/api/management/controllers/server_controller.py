@@ -11,6 +11,7 @@ from bundlemcp.api.http.service_providers import (
     ServerInspectionServiceProvider,
     ServerJsonImporterProvider,
     ServerServiceProvider,
+    ToolAvailabilityServiceProvider,
     ToolHistoryServiceProvider,
     UpstreamOAuthConfigServiceProvider,
 )
@@ -108,8 +109,31 @@ class ServerController(ManagementController):
         service: ToolHistoryServiceProvider,
         principal: PrincipalProvider,
     ) -> ToolRead:
-        """Record the tool's current definition as reviewed; clears its changed marker."""
+        """Approve the tool's current definition: clears its changed marker, and a tool that
+        was awaiting approval is served from then on."""
         return await service.acknowledge(name, tool, principal=principal)
+
+    @route.post("/{name}/tools/{tool}:deactivate", access=ApiKeyScope.UPSTREAMS_WRITE)
+    async def deactivate_tool(
+        self,
+        name: str,
+        tool: str,
+        service: ToolAvailabilityServiceProvider,
+        principal: PrincipalProvider,
+    ) -> ToolRead:
+        """Stop serving the tool in every bundle, keeping its curation, until it is activated."""
+        return await service.deactivate(name, tool, principal=principal)
+
+    @route.post("/{name}/tools/{tool}:activate", access=ApiKeyScope.UPSTREAMS_WRITE)
+    async def activate_tool(
+        self,
+        name: str,
+        tool: str,
+        service: ToolAvailabilityServiceProvider,
+        principal: PrincipalProvider,
+    ) -> ToolRead:
+        """Serve a deactivated tool again, with its curation in every bundle."""
+        return await service.activate(name, tool, principal=principal)
 
     @route.post("/{name}:refresh-tools", access=ApiKeyScope.UPSTREAMS_WRITE)
     async def refresh_tools(

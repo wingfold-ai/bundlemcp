@@ -37,6 +37,7 @@ from bundlemcp.application.schemas import (
 )
 from bundlemcp.domain.access.principal import Principal
 from bundlemcp.domain.endpoints.profiles.profile_catalog import ProfileCatalog
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.servers.url_change import UrlChange
 
 # what changes on every write without being configuration
@@ -71,9 +72,11 @@ class ConfigImportService:
         connections: UpstreamConnectionRegistry,
         profiles: ProfileCatalog,
         public_base: str,
+        serving: ToolServingSettings,
     ) -> None:
         # cipher is None exactly when no token encryption keys are configured
         self._units = units
+        self._serving = serving
         self._discovery = discovery
         self._cipher = cipher
         self._connections = connections
@@ -136,6 +139,7 @@ class ConfigImportService:
             connections=self._connections,
             profiles=self._profiles,
             public_base=self._public_base,
+            serving=self._serving,
             strict=strict,
             actor=actor,
         )
@@ -160,6 +164,7 @@ class _Session:
         connections: UpstreamConnectionRegistry,
         profiles: ProfileCatalog,
         public_base: str,
+        serving: ToolServingSettings,
         strict: bool,
         actor: Principal | None,
     ) -> None:
@@ -167,9 +172,11 @@ class _Session:
         self._strict = strict
         self._actor = actor
         self.results: list[ImportResult] = []
-        self._servers = ServerService(uow, discovery=discovery, public_base=public_base)
+        self._servers = ServerService(
+            uow, discovery=discovery, public_base=public_base, serving=serving
+        )
         self._clients = UpstreamOAuthConfigService(uow, cipher=cipher, connections=connections)
-        self._bundles = BundleService(uow, public_base=public_base)
+        self._bundles = BundleService(uow, public_base=public_base, serving=serving)
         self._prompts = BundlePromptService(uow)
         self._resources = BundleResourceService(uow)
         self._endpoints = EndpointService(uow, profiles=profiles)

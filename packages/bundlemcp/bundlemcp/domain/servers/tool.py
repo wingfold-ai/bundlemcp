@@ -44,6 +44,11 @@ class Tool(BaseModel):
         "and is served again if the server lists it again",
     )
 
+    deactivated_at: datetime | None = Field(
+        default=None,
+        description="When an admin took the tool out of service; None while it is active. "
+        "Independent of changes: approving one does not activate the tool",
+    )
     version: int = Field(
         default=1, ge=1, description="Number of the current definition in the tool's history"
     )
@@ -76,6 +81,11 @@ class Tool(BaseModel):
         self.acknowledged_version = self.version
         self.changed_since = None
         self.pending_changes = []
+
+    @property
+    def is_deactivated(self) -> bool:
+        """An admin took the tool out of service."""
+        return self.deactivated_at is not None
 
     @property
     def is_stale(self) -> bool:
