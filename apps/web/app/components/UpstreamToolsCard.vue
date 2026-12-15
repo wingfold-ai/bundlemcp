@@ -30,6 +30,7 @@ const { run, busy, error } = useAction(
     invalidates: () => [
       queryKeys.upstreamTools(props.serverName),
       queryKeys.upstream(props.serverName),
+      queryKeys.changedTools,
       queryKeys.upstreams,
       queryKeys.bundles,
       queryKeys.catalogue,
@@ -99,6 +100,14 @@ defineExpose({ refresh });
                 :data-testid="`tool-stale-${t.name}`"
                 >stale</UBadge
               >
+              <ToolChangeBadge
+                v-if="t.changed"
+                :server-name="serverName"
+                :tool-name="t.name"
+                :pending-changes="t.pending_changes"
+                :changed-since="t.changed_since"
+                :acknowledged-version="t.acknowledged_version"
+              />
             </td>
             <td>{{ t.title }}</td>
             <td>{{ t.description }}</td>

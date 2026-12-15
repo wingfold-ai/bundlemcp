@@ -16,12 +16,14 @@ class AuditRecordRead(EntityRead):
     created_at: datetime = Field(description="When the call or action was recorded")
     kind: AuditKind = Field(
         description="What the record is about: tool_call for a call through an endpoint, "
-        "management for an administrative action such as a secret-bearing export"
+        "management for an administrative action such as a secret-bearing export, tool_change "
+        "for a change discovery found in a tool's definition, or a tool that vanished or came back"
     )
     action: str | None = Field(
         description="What a management record says happened, such as "
-        "'export.secrets_included'; null on a tool-call record. It never carries a value "
-        "the action handled"
+        "'export.secrets_included', or on a tool-change record the kinds of change joined by "
+        "'+', such as 'text+schema_breaking'; null on a tool-call record. It never carries a "
+        "value the action handled"
     )
     endpoint_id: uuid.UUID | None = Field(
         description="Endpoint the call arrived on; null once that endpoint is deleted"
@@ -37,6 +39,10 @@ class AuditRecordRead(EntityRead):
         description="Upstream server the call was routed to; null if it never got that far"
     )
     tool_name: str | None = Field(description="Upstream tool name, without the bundle prefix")
+    tool_version: int | None = Field(
+        description="Version of the tool definition a tool-change record is about; null on "
+        "every other record"
+    )
     presented_tool_name: str | None = Field(
         description="Tool name as the client used it, including any override"
     )

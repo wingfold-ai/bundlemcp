@@ -9,17 +9,24 @@ Every `tools/call` through every endpoint produces one audit record in Postgres:
 long it took, how it ended. It is the answer to "what happened?", and the reconciliation source for an application layer
 that meters calls.
 
-The same log also holds the few management actions that need a durable trace. Today that is one: an export made with
-`include_secrets=true` writes a record with action `export.secrets_included`, naming the admin who made it. A
+The same log also holds the few management actions that need a durable trace: an export made with
+`include_secrets=true` writes a record with action `export.secrets_included`, naming the admin who made it, and an
+acknowledged [tool change](/manage/servers#changed-tools) writes `tool.acknowledged`. A
 management record has `kind: management`; it names no endpoint, bundle or tool, its status is `success`, and it never
 holds a secret value. Every tool-call record has `kind: tool_call` and no action.
+
+A third kind, `tool_change`, records a change discovery found to an upstream tool's definition. Its action is the kinds
+of change joined by `+` (`text`, `schema_additive+text`, `removed`), `server_name`, `tool_name` and `tool_version` name
+the tool and its new version, and it has no caller, since no one made the call. It never holds the definition itself;
+the [tool's history](/manage/servers#changed-tools) does.
 
 ## What is recorded
 
 | Field | Meaning |
 |---|---|
-| `kind` | `tool_call` for a call through an endpoint, `management` for a management action. |
-| `action` | What a management record says happened, such as `export.secrets_included`; `null` on a tool-call record. |
+| `kind` | `tool_call` for a call through an endpoint, `management` for a management action, `tool_change` for a changed upstream tool. |
+| `action` | What a management record says happened, such as `export.secrets_included`, or the kinds of a tool change, such as `text`; `null` on a tool-call record. |
+| `tool_version` | The tool's new version number on a `tool_change` record; `null` otherwise. |
 | `endpoint_id` | The endpoint's id, which survives a rename. |
 | `endpoint_name`, `bundle_name`, `server_name` | Where the call arrived and where it was routed, as named at the time; empty on a management record. |
 | `tool_name`, `presented_tool_name` | The upstream tool and the name the client used, including any override. |
@@ -64,7 +71,7 @@ curl -s "https://gw.example.com/api/v1/audit-records?endpoint_name=assistant&sta
 | Parameter | |
 |---|---|
 | `created_from`, `created_to` | ISO 8601 timestamps. |
-| `kind` | `tool_call` or `management`; both when omitted. |
+| `kind` | `tool_call`, `management` or `tool_change`; all when omitted. |
 | `endpoint_name`, `bundle_name`, `server_name`, `tool_name` | Exact match on the denormalised names. |
 | `user_id`, `api_key_id` | Caller filters. |
 | `status` | One of the four statuses. |

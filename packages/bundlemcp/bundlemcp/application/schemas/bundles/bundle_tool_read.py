@@ -1,7 +1,10 @@
 import uuid
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+from bundlemcp.domain.servers.tool_change_kind import ToolChangeKind
 
 
 class BundleToolRead(BaseModel):
@@ -35,4 +38,18 @@ class BundleToolRead(BaseModel):
         description="True when the latest successful discovery of the owning server no longer "
         "listed the tool. A stale tool is not served but keeps this curation, and is served "
         "with it again if the server lists it again"
+    )
+    changed: bool = Field(
+        description="True while discovery has found a change to the upstream tool that no admin "
+        "has acknowledged; acknowledged on the owning server's tool, for every bundle at once"
+    )
+    changed_since: datetime | None = Field(
+        description="When the oldest unacknowledged change was found; null when not changed"
+    )
+    pending_changes: list[ToolChangeKind] = Field(
+        description="Every kind of change found since the last acknowledgement"
+    )
+    acknowledged_version: int = Field(
+        description="Version of the upstream definition an admin last acknowledged; the "
+        "server's tool history holds it and the newer ones"
     )

@@ -299,14 +299,15 @@ request instead.
 
 ## Tools and health
 
-`GET /api/v1/upstreams/{name}/tools` lists the cached tools with their input schema, annotations, `stale` flag and
-`last_seen_at`. `POST /api/v1/upstreams/{name}:refresh-tools` re-probes and re-discovers; the result reports how many
-tools were discovered and how many changed: new, redefined, gone stale or back again. A discovery that finds exactly
-what is cached writes no tool and tells no client to re-list. Discoveries of one server never overlap, on any replica: a
-refresh that arrives while another discovery of that server is running (the background probe a save started, say)
-waits for it to finish, then probes and reports against what it stored. A discovery stores only what it found out —
-capabilities, negotiated revision, health and connection state — onto the server as it is stored when the probe
-answers, so a rename or a configuration change you save while it runs is kept.
+`GET /api/v1/upstreams/{name}/tools` lists the cached tools with their input and output schema, annotations, `stale`
+flag, `last_seen_at` and change state (see [Changed tools](#changed-tools)).
+`POST /api/v1/upstreams/{name}:refresh-tools` re-probes and re-discovers; the result reports how many tools were
+discovered and how many changed: new, redefined, gone stale or back again. A discovery that finds exactly what is cached
+writes no tool and tells no client to re-list. Discoveries of one server never overlap, on any replica: a refresh that
+arrives while another discovery of that server is running (the background probe a save started, say) waits for it to
+finish, then probes and reports against what it stored. A discovery stores only what it found out — capabilities,
+negotiated revision, health and connection state — onto the server as it is stored when the probe answers, so a rename
+or a configuration change you save while it runs is kept.
 
 When the upstream advertises prompts or resources, the same discovery also lists its prompts, resources and resource
 templates, to the last page. Their names, URIs, titles and descriptions are cached for per-bundle curation
@@ -325,6 +326,44 @@ The gateway also re-discovers every server on its own every `BUNDLEMCP_DISCOVERY
 minutes when the variable is unset, never when it is `0`. A server you registered before its upstream was reachable
 therefore gets its tools without a manual refresh, and a server whose tools change is picked up within one interval. Use
 the refresh endpoint when you do not want to wait.
+
+### Changed tools {#changed-tools}
+
+A tool's description is the prompt of the model that decides whether to call it, so an upstream that changes it after
+you reviewed the tool changes what your clients' models are told. bundlemcp keeps every definition a discovery found
+and marks a tool **changed** until an admin has looked at it. Clients are still served the newest definition at once;
+the marker tells you, it does not hold the change back.
+
+Each new definition (title, description, input schema, output schema, annotations) is stored as a numbered version, and
+the newest 50 of each tool are kept. Every change is classified:
+
+| Kind | What changed |
+|---|---|
+| `text` | The title, description or annotations. The kind a hidden instruction arrives as. |
+| `schema_additive` | The input schema only gained optional top-level arguments, or the output schema only gained fields or was newly declared. Existing calls keep working. |
+| `schema_breaking` | Any other schema change: an argument removed, retyped or made required, a nested change, an output schema dropped. |
+| `removed` | The upstream stopped listing the tool (it is [stale](#tools-and-health)). |
+| `reappeared` | A stale tool came back. |
+
+The **Tools** card on the server page shows a *changed* badge (red when a change was breaking). It opens the
+differences between the acknowledged version and the current one: the description word by word, the schemas and
+annotations line by line. **Acknowledge** records the current version as reviewed and clears the badge for every
+bundle; it needs the `upstreams:write` access. The servers list counts each server's changed tools, and a bundle's
+curation table carries the same badge.
+
+| Route | Access | |
+|---|---|---|
+| `GET /api/v1/upstreams/{name}/tools/{tool}/versions` | `read` | The kept versions of one tool, newest first, each with the kinds of change it brought. |
+| `POST /api/v1/upstreams/{name}/tools/{tool}:acknowledge` | `upstreams:write` | Mark the current version as reviewed; answers the tool. |
+| `GET /api/v1/changed-tools` | `read` | Every tool with an unacknowledged change, across servers, oldest change first. |
+
+Every change also writes an [audit record](/manage/audit) of kind `tool_change` and logs `discovery.tool_changed`, so a
+script can watch for them without the admin app. An acknowledgement is audited as the management action
+`tool.acknowledged`.
+
+The first discovery after upgrading to a release with this feature records each tool's output schema once, without
+marking anything changed. The history covers what a server *says* about its tools, not what they do: a server that
+changes its behaviour behind an unchanged definition is not detected.
 
 ### Prompt and resource lists {#prompt-and-resource-lists}
 

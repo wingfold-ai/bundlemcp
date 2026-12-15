@@ -117,6 +117,14 @@ const { run: saveCuration, error } = useAction(
                 :data-testid="`stale-${t.tool_id}`"
                 >stale</UBadge
               >
+              <ToolChangeBadge
+                v-if="t.changed"
+                :server-name="t.server_name"
+                :tool-name="t.name"
+                :pending-changes="t.pending_changes"
+                :changed-since="t.changed_since"
+                :acknowledged-version="t.acknowledged_version"
+              />
               <UBadge
                 v-if="t.member_enabled && isOverridden(t)"
                 icon="i-lucide-pencil"

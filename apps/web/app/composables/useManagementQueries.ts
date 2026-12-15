@@ -2,6 +2,7 @@ import type { components } from "~~/types/api";
 
 type BundleRead = components["schemas"]["BundleRead"];
 type ServerRead = components["schemas"]["ServerRead"];
+type ToolRead = components["schemas"]["ToolRead"];
 type EndpointRead = components["schemas"]["EndpointRead"];
 type BundleMemberRead = components["schemas"]["BundleMemberRead"];
 type ApiKeyRead = components["schemas"]["ApiKeyRead"];
@@ -16,6 +17,16 @@ export function useUpstreams() {
   return useQuery<ServerRead[]>(
     queryKeys.upstreams,
     async () => unwrap(await api.GET("/api/v1/upstreams", { params: { query: PAGE } })).items,
+    { default: () => [] },
+  );
+}
+
+/** The tools with a change no admin has acknowledged yet, oldest change first. */
+export function useChangedTools() {
+  const api = useApi();
+  return useQuery<ToolRead[]>(
+    queryKeys.changedTools,
+    async () => unwrap(await api.GET("/api/v1/changed-tools", { params: { query: PAGE } })).items,
     { default: () => [] },
   );
 }

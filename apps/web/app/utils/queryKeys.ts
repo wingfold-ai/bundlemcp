@@ -9,6 +9,8 @@ export const queryKeys = {
   upstream: (name: string) => `upstreams:${name}`,
   upstreamTools: (name: string) => `upstreams:${name}:tools`,
   upstreamOAuth: (name: string) => `upstreams:${name}:oauth`,
+  /** Every tool with an unacknowledged change, across servers. */
+  changedTools: "changed-tools",
   bundles: "bundles",
   bundle: (name: string) => `bundles:${name}`,
   bundleMembers: (name: string) => `bundles:${name}:members`,

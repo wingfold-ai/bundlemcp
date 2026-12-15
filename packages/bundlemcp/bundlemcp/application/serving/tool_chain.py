@@ -56,6 +56,7 @@ class ToolChain(BaseModel):
             title=tool.title,
             description=tool.description,
             input_schema=tool.input_schema,
+            output_schema=tool.output_schema,
             annotations=tool.annotations,
         )
         for stage in self.stages:

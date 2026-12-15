@@ -392,6 +392,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/changed-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Changed Tools
+         * @description Every tool with a change no admin has acknowledged, oldest change first.
+         */
+        get: operations["list_changed_tools_api_v1_changed_tools_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -828,6 +848,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/upstreams/{name}/tools/{tool}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tool Versions
+         * @description Every kept definition of the tool, newest first: up to the newest 50.
+         */
+        get: operations["list_tool_versions_api_v1_upstreams__name__tools__tool__versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/upstreams/{name}/tools/{tool}:acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Tool
+         * @description Record the tool's current definition as reviewed; clears its changed marker.
+         */
+        post: operations["acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/upstreams/{name}/upstream-oauth": {
         parameters: {
             query?: never;
@@ -1219,10 +1279,10 @@ export interface components {
         ApiKeyScope: "introspect" | "read" | "bundles:write" | "endpoints:write" | "upstreams:write" | "keys:manage" | "mcp";
         /**
          * AuditKind
-         * @description What an audit record is about: a tool call through an endpoint, or a management action.
+         * @description What an audit record is about: a tool call, a management action, or a changed tool.
          * @enum {string}
          */
-        AuditKind: "tool_call" | "management";
+        AuditKind: "tool_call" | "management" | "tool_change";
         /**
          * AuditRecordRead
          * @description One recorded tool call, successful or not, or one recorded management action.
@@ -1230,7 +1290,7 @@ export interface components {
         AuditRecordRead: {
             /**
              * Action
-             * @description What a management record says happened, such as 'export.secrets_included'; null on a tool-call record. It never carries a value the action handled
+             * @description What a management record says happened, such as 'export.secrets_included', or on a tool-change record the kinds of change joined by '+', such as 'text+schema_breaking'; null on a tool-call record. It never carries a value the action handled
              */
             action: string | null;
             /**
@@ -1287,7 +1347,7 @@ export interface components {
              * @description The metering idempotency key the hook received for this invocation, the same on every leg; join the metering ledger on it. Null for a call denied before metering, such as an unknown tool
              */
             idempotency_key: string | null;
-            /** @description What the record is about: tool_call for a call through an endpoint, management for an administrative action such as a secret-bearing export */
+            /** @description What the record is about: tool_call for a call through an endpoint, management for an administrative action such as a secret-bearing export, tool_change for a change discovery found in a tool's definition, or a tool that vanished or came back */
             kind: components["schemas"]["AuditKind"];
             /**
              * Presented Tool Name
@@ -1311,6 +1371,11 @@ export interface components {
              * @description Upstream tool name, without the bundle prefix
              */
             tool_name: string | null;
+            /**
+             * Tool Version
+             * @description Version of the tool definition a tool-change record is about; null on every other record
+             */
+            tool_version: number | null;
             /**
              * User Id
              * @description Authenticated user, when OAuth was used
@@ -1933,6 +1998,21 @@ export interface components {
          */
         BundleToolRead: {
             /**
+             * Acknowledged Version
+             * @description Version of the upstream definition an admin last acknowledged; the server's tool history holds it and the newer ones
+             */
+            acknowledged_version: number;
+            /**
+             * Changed
+             * @description True while discovery has found a change to the upstream tool that no admin has acknowledged; acknowledged on the owning server's tool, for every bundle at once
+             */
+            changed: boolean;
+            /**
+             * Changed Since
+             * @description When the oldest unacknowledged change was found; null when not changed
+             */
+            changed_since: string | null;
+            /**
              * Description
              * @description Upstream description, before any override
              */
@@ -1974,6 +2054,11 @@ export interface components {
              * @description Replacement title set on this bundle
              */
             override_title: string | null;
+            /**
+             * Pending Changes
+             * @description Every kind of change found since the last acknowledgement
+             */
+            pending_changes: components["schemas"]["ToolChangeKind"][];
             /**
              * Presented Name
              * @description Name clients see: the override if set, otherwise 'server__tool'
@@ -3639,6 +3724,12 @@ export interface components {
             url: string;
         };
         /**
+         * ToolChangeKind
+         * @description What kind of change discovery found in a cached tool.
+         * @enum {string}
+         */
+        ToolChangeKind: "text" | "schema_additive" | "schema_breaking" | "removed" | "reappeared";
+        /**
          * ToolCurationRead
          * @description How one tool is curated within a bundle, as stored after an update.
          */
@@ -3693,12 +3784,27 @@ export interface components {
          */
         ToolRead: {
             /**
+             * Acknowledged Version
+             * @description Version an admin last acknowledged as reviewed
+             */
+            acknowledged_version: number;
+            /**
              * Annotations
              * @description MCP tool annotations such as read-only and destructive hints
              */
             annotations: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Changed
+             * @description True while discovery has found a change to the tool that no admin has acknowledged. Clients are served the newest definition either way
+             */
+            changed: boolean;
+            /**
+             * Changed Since
+             * @description When the oldest unacknowledged change was found; null when not changed
+             */
+            changed_since: string | null;
             /**
              * Description
              * @description Description the upstream server reports
@@ -3728,11 +3834,28 @@ export interface components {
              */
             name: string;
             /**
+             * Output Schema
+             * @description JSON Schema of the tool's structured result; null when the upstream declares none
+             */
+            output_schema: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Pending Changes
+             * @description Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed or reappeared
+             */
+            pending_changes: components["schemas"]["ToolChangeKind"][];
+            /**
              * Server Id
              * Format: uuid
              * @description Server that provides the tool
              */
             server_id: string;
+            /**
+             * Server Name
+             * @description Name of the server that provides the tool
+             */
+            server_name: string;
             /**
              * Stale
              * @description True when the latest successful discovery of the server no longer listed the tool. A stale tool is not served by any endpoint but keeps its curation; it is served again if the server lists it again, and a refresh with prune deletes it
@@ -3743,6 +3866,70 @@ export interface components {
              * @description Display title the upstream server reports
              */
             title: string | null;
+            /**
+             * Version
+             * @description Number of the current definition; the history lists every kept version
+             */
+            version: number;
+        };
+        /**
+         * ToolVersionRead
+         * @description One definition a tool has had, as discovery first saw it.
+         */
+        ToolVersionRead: {
+            /**
+             * Annotations
+             * @description MCP tool annotations
+             */
+            annotations: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Changes
+             * @description How this definition differs from the version before; empty for the first version and for one that only recorded an output schema seen for the first time
+             */
+            changes: components["schemas"]["ToolChangeKind"][];
+            /**
+             * Description
+             * @description Description the upstream reported
+             */
+            description: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             * @description When discovery first saw this definition
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description Identifier of the version
+             */
+            id: string;
+            /**
+             * Input Schema
+             * @description JSON Schema of the arguments
+             */
+            input_schema: {
+                [key: string]: unknown;
+            };
+            /**
+             * Output Schema
+             * @description JSON Schema of the structured result; null when none was declared
+             */
+            output_schema: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Title
+             * @description Display title the upstream reported
+             */
+            title: string | null;
+            /**
+             * Version
+             * @description 1 for the first definition seen, then counting up
+             */
+            version: number;
         };
         /**
          * UpstreamConnectionStatus
@@ -4939,6 +5126,38 @@ export interface operations {
             };
         };
     };
+    list_changed_tools_api_v1_changed_tools_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ToolRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_config_api_v1_config_get: {
         parameters: {
             query?: never;
@@ -5815,6 +6034,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ToolRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tool_versions_api_v1_upstreams__name__tools__tool__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                tool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolVersionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                tool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolRead"];
                 };
             };
             /** @description Validation Error */

@@ -19,6 +19,14 @@ class ToolRepository(Repository[Tool], Protocol):
         """Every tool of the given servers, in name order."""
         ...
 
+    async def named(self, server_id: uuid.UUID, name: str) -> Tool | None:
+        """One server's tool by the name the server reports, if it is cached."""
+        ...
+
+    async def page_changed(self, *, offset: int, limit: int) -> PageSlice[Tool]:
+        """One page of the tools with an unacknowledged change, oldest change first."""
+        ...
+
     async def page_for_server(
         self, server_id: uuid.UUID, *, offset: int, limit: int
     ) -> PageSlice[Tool]:

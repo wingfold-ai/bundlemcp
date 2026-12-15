@@ -73,6 +73,7 @@ class FastMcpUpstreamProbe:
                     title=tool.title,
                     description=tool.description,
                     input_schema=tool.input_schema or {},
+                    output_schema=tool.output_schema,
                     annotations=(
                         tool.annotations.model_dump(by_alias=True, exclude_none=True)
                         if tool.annotations

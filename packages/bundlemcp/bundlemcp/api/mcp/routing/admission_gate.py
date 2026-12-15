@@ -104,7 +104,7 @@ class AdmissionGate:
         """Parse JSON-RPC envelope in-memory (pure CPU, zero DB connections)."""
         try:
             return JsonRpcMessage.parse(await request.json())
-        except (ValueError, ValidationError):
+        except ValueError, ValidationError:
             raise RequestRejected(rpc_error(None, PARSE_ERROR, "parse error", status=400)) from None
 
     async def admit_caller(

@@ -39,9 +39,10 @@ def test_ops9_each_fact_has_its_metric():
     assert _value(metrics, "bundlemcp_auth_lockouts_total") == 1
     assert _value(metrics, "bundlemcp_upstream_in_flight_calls", server="echo") == 0
     assert _value(metrics, "bundlemcp_upstream_call_failures_total", server="echo") == 1
-    assert _value(
-        metrics, "bundlemcp_tools_list_degraded_total", endpoint="main", server="weather"
-    ) == 1
+    assert (
+        _value(metrics, "bundlemcp_tools_list_degraded_total", endpoint="main", server="weather")
+        == 1
+    )
 
 
 def test_ep21_the_two_limiters_fail_open_on_separate_alarms():

@@ -36,4 +36,4 @@ def test_doc19_every_page_gets_preview_tags(tag):
     site's address, and the title, description and URL per page."""
     config = CONFIG.read_text()
     assert tag in config
-    assert 'const previewImage = `${siteUrl}/og-image.png`' in config
+    assert "const previewImage = `${siteUrl}/og-image.png`" in config

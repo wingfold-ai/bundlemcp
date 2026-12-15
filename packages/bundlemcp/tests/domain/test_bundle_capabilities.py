@@ -97,8 +97,12 @@ def _advertised(view: BundleView, *, notifications: bool) -> dict[str, Any]:
             [],
             [],
             True,
-            {**TOOLS, "prompts": {"listChanged": True}, "resources": {"subscribe": True},
-             "logging": {}},
+            {
+                **TOOLS,
+                "prompts": {"listChanged": True},
+                "resources": {"subscribe": True},
+                "logging": {},
+            },
         ),
         ([FLAGGED], [], [], False, {**TOOLS, "prompts": {}, "resources": {}, "logging": {}}),
         (
@@ -106,8 +110,13 @@ def _advertised(view: BundleView, *, notifications: bool) -> dict[str, Any]:
             [],
             [],
             True,
-            {**TOOLS, "prompts": {"listChanged": True}, "resources": {"subscribe": True},
-             "completions": {}, "logging": {}},
+            {
+                **TOOLS,
+                "prompts": {"listChanged": True},
+                "resources": {"subscribe": True},
+                "completions": {},
+                "logging": {},
+            },
         ),
         ([FALSE_FLAGS], [], [], True, {**TOOLS, "prompts": {}, "resources": {}}),
         (

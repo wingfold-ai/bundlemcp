@@ -52,6 +52,9 @@ from bundlemcp.infrastructure.memory.in_memory_oauth_token_repository import (
 from bundlemcp.infrastructure.memory.in_memory_repository import InMemoryRepository
 from bundlemcp.infrastructure.memory.in_memory_server_repository import InMemoryServerRepository
 from bundlemcp.infrastructure.memory.in_memory_tool_repository import InMemoryToolRepository
+from bundlemcp.infrastructure.memory.in_memory_tool_version_repository import (
+    InMemoryToolVersionRepository,
+)
 from bundlemcp.infrastructure.memory.in_memory_upstream_client_repository import (
     InMemoryUpstreamClientRepository,
 )
@@ -68,6 +71,7 @@ class InMemoryUnitOfWork:
     def __init__(self) -> None:
         self.servers = InMemoryServerRepository()
         self.tools = InMemoryToolRepository()
+        self.tool_versions = InMemoryToolVersionRepository()
         self.bundles = InMemoryRepository[Bundle]()
         self.memberships = InMemoryMembershipRepository()
         self.curations = InMemoryCurationRepository()

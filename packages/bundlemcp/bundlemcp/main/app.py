@@ -25,6 +25,7 @@ from bundlemcp.api.management.controllers import (
     BundleController,
     BundlePromptController,
     BundleResourceController,
+    ChangedToolController,
     ConfigController,
     ConfigTransferController,
     EndpointController,
@@ -108,6 +109,7 @@ def create_app(
 
     for controller in (
         ServerController(),
+        ChangedToolController(),
         BundleController(),
         BundlePromptController(),
         BundleResourceController(),

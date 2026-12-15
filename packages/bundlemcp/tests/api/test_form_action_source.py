@@ -8,7 +8,10 @@ from bundlemcp.api.oauth.pages.form_action_source import form_action_source
     "redirect_uri, source",
     [
         ("https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback"),
-        ("https://claude.ai/api/mcp/auth_callback?x=1#f", "https://claude.ai/api/mcp/auth_callback"),
+        (
+            "https://claude.ai/api/mcp/auth_callback?x=1#f",
+            "https://claude.ai/api/mcp/auth_callback",
+        ),
         ("https://Client.Example:8443/cb", "https://client.example:8443/cb"),
         ("http://localhost:33418/callback", "http://localhost:33418/callback"),
         ("http://127.0.0.1/cb", "http://127.0.0.1/cb"),

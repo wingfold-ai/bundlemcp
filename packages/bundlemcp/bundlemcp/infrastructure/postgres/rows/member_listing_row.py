@@ -13,9 +13,7 @@ from bundlemcp.infrastructure.postgres.utc_datetime import timestamp_column
 
 class MemberListingRow(SQLModel, table=True):
     __tablename__ = "member_listings"
-    __table_args__ = (
-        UniqueConstraint("server_id", "kind", name="uq_member_listings_server_kind"),
-    )
+    __table_args__ = (UniqueConstraint("server_id", "kind", name="uq_member_listings_server_kind"),)
 
     id: uuid.UUID = Field(
         default_factory=uuid.uuid4, primary_key=True, description="Identifier of the listing"

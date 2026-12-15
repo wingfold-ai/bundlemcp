@@ -16,6 +16,7 @@ from bundlemcp.application.schemas import DiscoveryResult, DiscoverySweep
 from bundlemcp.application.upstream_oauth.upstream_credential_resolver import (
     UpstreamCredentialResolver,
 )
+from bundlemcp.domain.audit.audit_record import AuditRecord
 from bundlemcp.domain.servers.connection_state import ConnectionState
 from bundlemcp.domain.servers.listing_kind import ListingKind
 from bundlemcp.domain.servers.mcp_server import McpServer
@@ -24,7 +25,8 @@ from bundlemcp.domain.servers.member_entry_sync import sync_member_entries
 from bundlemcp.domain.servers.member_listing_sync import sync_member_listing
 from bundlemcp.domain.servers.probe_failure import ProbeFailure
 from bundlemcp.domain.servers.probed_listing import ProbedListing
-from bundlemcp.domain.servers.tool_sync import sync_tools
+from bundlemcp.domain.servers.tool_sync import ToolSync, sync_tools
+from bundlemcp.domain.servers.tool_version import KEPT_TOOL_VERSIONS
 from bundlemcp.domain.shared.clock import Clock
 from bundlemcp.domain.upstream_oauth.needs_connect import NeedsConnect
 from bundlemcp.domain.upstream_oauth.upstream_oauth_not_configured import UpstreamOAuthNotConfigured
@@ -154,7 +156,7 @@ class DiscoveryService:
                 return DiscoveryResult(error=SERVER_NOT_FOUND)
             try:
                 headers = await self._headers(server)
-            except (NeedsConnect, UpstreamOAuthNotConfigured):
+            except NeedsConnect, UpstreamOAuthNotConfigured:
                 # nothing to probe with yet, which is not an upstream failure
                 server.connection_state = ConnectionState.ACCOUNT_REQUIRED
                 if not await self._observe(uow, server):
@@ -197,8 +199,7 @@ class DiscoveryService:
 
             existing = {t.name: t for t in await uow.tools.for_server(server.id)}
             sync = sync_tools(server.id, existing, seen.tools, now)
-            for row in sync.staged:
-                uow.tools.add(row)
+            await self._stage_tools(uow, server, sync)
             for kind, entries in (
                 (MemberEntryKind.PROMPT, seen.prompts),
                 (MemberEntryKind.RESOURCE, seen.resources),
@@ -260,10 +261,38 @@ class DiscoveryService:
         return await self._credentials.discovery_headers(server)
 
     @staticmethod
+    async def _stage_tools(uow: UnitOfWork, server: McpServer, sync: ToolSync) -> None:
+        """Write the changed tools, their new versions, and one audit record per change."""
+        for staged in sync.staged:
+            uow.tools.add(staged.tool)
+            if staged.version is not None:
+                uow.tool_versions.add(staged.version)
+            if staged.changes:
+                uow.audit_records.add(
+                    AuditRecord.tool_change(
+                        server.name,
+                        staged.tool.name,
+                        version=staged.tool.version,
+                        changes=list(staged.changes),
+                    )
+                )
+                log.warning(
+                    "discovery.tool_changed",
+                    server=server.name,
+                    tool=staged.tool.name,
+                    version=staged.tool.version,
+                    changes=list(staged.changes),
+                )
+        for staged in sync.staged:
+            if staged.version is not None and staged.version.version > KEPT_TOOL_VERSIONS:
+                await uow.tool_versions.keep_newest(staged.tool.id, KEPT_TOOL_VERSIONS)
+
+    @staticmethod
     async def _prune(uow: UnitOfWork, server: McpServer) -> int:
         """Delete the server's stale tools and every bundle's curation of them."""
         stale = [tool for tool in await uow.tools.for_server(server.id) if tool.is_stale]
         await uow.curations.delete_for_tools([tool.id for tool in stale])
+        await uow.tool_versions.delete_for_tools([tool.id for tool in stale])
         for tool in stale:
             await uow.tools.delete(tool)
         if stale:

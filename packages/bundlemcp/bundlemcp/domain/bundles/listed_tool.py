@@ -26,3 +26,6 @@ class ListedTool(BaseModel):
     annotations: dict[str, Any] | None = Field(
         description="MCP tool annotations (read-only, destructive and similar hints)"
     )
+    output_schema: dict[str, Any] | None = Field(
+        default=None, description="JSON Schema advertised for the structured result, when declared"
+    )

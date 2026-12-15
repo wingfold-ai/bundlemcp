@@ -52,6 +52,7 @@ Playwright test title, the recording filename, and this table.
 | E2E-47 | Compose a bundle: create it, add an upstream server and see its tools (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`bundles`](../../../openspec/specs/bundles/spec.md) | BND-6, BND-4, BND-12, DOC-23, DOC-27 | `E2E-47__bundles__compose-a-bundle.webm` |
 | E2E-48 | Publish a bundle through an endpoint and give a script a key for it (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`endpoints`](../../../openspec/specs/endpoints/spec.md) | EP-7, AUTH-23, DOC-23, DOC-27 | `E2E-48__endpoints__publish-a-bundle-through-an-endpoint.webm` |
 | E2E-49 | Call a tool in the Inspector and read its result (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-9, DOC-23, DOC-27 | `E2E-49__admin-ui__call-a-tool-in-the-inspector.webm` |
+| E2E-50 | A tool whose upstream description changes is flagged changed, shown as a diff and acknowledged **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-15, UPS-44, UPS-45 | `E2E-50__admin-ui__curation-changed-tool-diff-and-acknowledge.webm` |
 
 ## Requirements referenced
 
@@ -113,3 +114,6 @@ Playwright test title, the recording filename, and this table.
 | DOC-23 | `documentation` | An end-to-end test of the admin app MAY be marked as a slideshow by tagging it @slideshow. While a slideshow test runs, it SHALL record the task it drives as… |
 | DOC-27 | `documentation` | The guides for upstream servers, bundles, endpoints and the inspector SHALL each embed a slideshow of their main task, recorded by a slideshow test: register… |
 | AUTH-23 | `auth` | Keys SHALL carry a name, unique among all keys, an optional endpoint scope (list of endpoint ids; empty = all endpoints), and a kind: endpoint (can call scop… |
+| UI-15 | `admin-ui` | The admin UI SHALL show a changed badge on every tool marked changed (UPS-45), in the discovered tools of the upstream server's detail page and in the bundle… |
+| UPS-44 | `upstreams` | Every version after the first SHALL be classified against the one before it, with one or more of: - text: the title, the description or the annotations diffe… |
+| UPS-45 | `upstreams` | A tool SHALL be marked changed from the first classified change after the version an admin last acknowledged until an admin acknowledges it again, with POST … |

@@ -29,6 +29,7 @@ from bundlemcp.application.management.profile_service import ProfileService
 from bundlemcp.application.management.server_inspection_service import ServerInspectionService
 from bundlemcp.application.management.server_json_importer import ServerJsonImporter
 from bundlemcp.application.management.server_service import ServerService
+from bundlemcp.application.management.tool_history_service import ToolHistoryService
 from bundlemcp.application.management.upstream_oauth_config_service import (
     UpstreamOAuthConfigService,
 )
@@ -40,6 +41,10 @@ def get_server_service(request: Request, uow: UnitOfWorkProvider) -> ServerServi
     return ServerService(
         uow, discovery=container.discovery, public_base=container.settings.public_base
     )
+
+
+def get_tool_history_service(uow: UnitOfWorkProvider) -> ToolHistoryService:
+    return ToolHistoryService(uow)
 
 
 def get_server_inspection_service(
@@ -160,6 +165,7 @@ def get_caller_resolver(request: Request, uow: UnitOfWorkProvider) -> CallerReso
 
 
 ServerServiceProvider = Annotated[ServerService, Depends(get_server_service)]
+ToolHistoryServiceProvider = Annotated[ToolHistoryService, Depends(get_tool_history_service)]
 ServerInspectionServiceProvider = Annotated[
     ServerInspectionService, Depends(get_server_inspection_service)
 ]

@@ -11,6 +11,7 @@ from bundlemcp.api.http.service_providers import (
     ServerInspectionServiceProvider,
     ServerJsonImporterProvider,
     ServerServiceProvider,
+    ToolHistoryServiceProvider,
     UpstreamOAuthConfigServiceProvider,
 )
 from bundlemcp.api.management.controllers.management_controller import ManagementController
@@ -24,6 +25,7 @@ from bundlemcp.application.schemas import (
     ServerRead,
     ServerUpsert,
     ToolRead,
+    ToolVersionRead,
     UpstreamOAuthClientRead,
     UpstreamOAuthConfig,
     UpstreamOAuthStatusRead,
@@ -90,6 +92,24 @@ class ServerController(ManagementController):
         self, name: str, service: ServerServiceProvider, page: PageProvider
     ) -> Page[ToolRead]:
         return await service.list_tools(name, offset=page.offset, limit=page.limit)
+
+    @route.get("/{name}/tools/{tool}/versions", access=ApiKeyScope.READ)
+    async def list_tool_versions(
+        self, name: str, tool: str, service: ToolHistoryServiceProvider
+    ) -> list[ToolVersionRead]:
+        """Every kept definition of the tool, newest first: up to the newest 50."""
+        return await service.versions(name, tool)
+
+    @route.post("/{name}/tools/{tool}:acknowledge", access=ApiKeyScope.UPSTREAMS_WRITE)
+    async def acknowledge_tool(
+        self,
+        name: str,
+        tool: str,
+        service: ToolHistoryServiceProvider,
+        principal: PrincipalProvider,
+    ) -> ToolRead:
+        """Record the tool's current definition as reviewed; clears its changed marker."""
+        return await service.acknowledge(name, tool, principal=principal)
 
     @route.post("/{name}:refresh-tools", access=ApiKeyScope.UPSTREAMS_WRITE)
     async def refresh_tools(

@@ -131,11 +131,14 @@ already holds, the override keeps the name, the new tool is not served, and the 
 `bundle.presented_name_collision`.
 
 The listing also reports `override_annotations` and `stale`. A stale tool is one its upstream no longer lists
-([stale tools](./servers#stale-tools)); it is not served, but its curation is kept for when it comes back.
+([stale tools](./servers#stale-tools)); it is not served, but its curation is kept for when it comes back. `changed`,
+`changed_since` and `pending_changes` say whether the upstream changed the tool since an admin last acknowledged it
+([changed tools](./servers#changed-tools)); an override still applies on top of the new definition.
 
 The bundle page in the UI shows the same table with enable toggles and inline editing of every override, name, title,
 description and annotations (as JSON). Saving a row sends all of them, so it never clears an override set through the
-API. Rows are flagged when overridden, when their member is disabled, and when stale.
+API. Rows are flagged when overridden, when their member is disabled, when stale, and when changed; the *changed*
+badge opens the same differences and **Acknowledge** action as on the server page.
 
 ## Curating members' prompts and resources
 
