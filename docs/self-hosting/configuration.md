@@ -203,7 +203,8 @@ in `BUNDLEMCP_DATABASE_URL` by whoever runs your database. How to rotate each is
 
 These are stored in Postgres, propagated to every replica, and editable from **Settings** in the UI or through
 `GET/PUT/DELETE /api/v1/config/{key}`. Deleting a key resets it to its default. Values are type-checked: a boolean key
-rejects `1`, an integer key rejects `"3"`, and a value outside a key's range is refused.
+rejects `1`, an integer key rejects `"3"`, a choice key accepts only its listed strings, and a value outside a key's
+range is refused.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -222,6 +223,8 @@ rejects `1`, an integer key rejects `"3"`, and a value outside a key's range is 
 | `upstream_sessions_max` | `256` | Upstream MCP sessions one replica holds open at once. At the cap the least recently used idle one is closed, identity-free ones first; with none idle a request gets a connection of its own. At least 1. |
 | `upstream_sessions_per_server_max` | `32` | The same cap for each upstream server. At least 1. |
 | `upstream_session_idle_timeout` | `300` | Seconds an unused pooled upstream session stays open before it is closed. At least 1. |
+| `tool_approval_policy` | `"flag"` | What clients are served while a tool has a change no admin has approved, for every server that sets no policy of its own: `"flag"` serves the new definition and marks the tool, `"require_approval"` serves the tool only once it is approved. Any other value is refused. See [Tool approval](/manage/servers#tool-approval). |
+| `suspend_unhealthy_servers` | `false` | Whether a server whose health is `error` is kept from clients (its tools, prompts and resources) until a probe reaches it again. See [Suspending failing servers](/manage/servers#suspending-failing-servers). |
 
 ```bash
 curl -s -X PUT https://gw.example.com/api/v1/config/call_timeout \

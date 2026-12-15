@@ -20,8 +20,8 @@ class StagedTool(BaseModel):
     tool: Tool = Field(description="The cached tool as it is to be written")
     changes: list[ToolChangeKind] = Field(
         default_factory=list,
-        description="The kinds of change an admin is told about; empty for a new tool and for "
-        "a first capture of an output schema",
+        description="The kinds of change an admin is told about; empty for a tool of the "
+        "server's first discovery and for a first capture of an output schema",
     )
     version: ToolVersion | None = Field(
         default=None,
@@ -83,7 +83,7 @@ def _redefine(
     )
 
 
-def _first_version(tool: Tool, now: datetime) -> ToolVersion:
+def _first_version(tool: Tool, now: datetime, changes: list[ToolChangeKind]) -> ToolVersion:
     return ToolVersion(
         tool_id=tool.id,
         version=1,
@@ -93,12 +93,18 @@ def _first_version(tool: Tool, now: datetime) -> ToolVersion:
         output_schema=tool.output_schema,
         annotations=tool.annotations,
         schema_hash=tool.schema_hash,
+        changes=changes,
         first_seen_at=now,
     )
 
 
 def sync_tools(
-    server_id: uuid.UUID, existing: dict[str, Tool], probed: list[ProbedTool], now: datetime
+    server_id: uuid.UUID,
+    existing: dict[str, Tool],
+    probed: list[ProbedTool],
+    now: datetime,
+    *,
+    first_discovery: bool = False,
 ) -> ToolSync:
     """Bring the cached tools in line with a successful probe.
 
@@ -108,11 +114,12 @@ def sync_tools(
     vanished tool is never deleted here: it keeps its curation and is served
     again with it if it comes back.
 
-    Every new definition becomes a version of the tool's history, and every change but the
-    first sight of a tool is classified and marks the tool changed until an admin
-    acknowledges it. A tool cached before output schemas were captured takes its output
-    schema, or the fact that it has none, on its next probe without that counting as a
-    change.
+    Every new definition becomes a version of the tool's history, and every change is
+    classified and marks the tool changed until an admin acknowledges it. A tool seen for
+    the first time is a change of kind ``added``, except on the server's first discovery,
+    whose tools start acknowledged: registering the server is their review. A tool cached
+    before output schemas were captured takes its output schema, or the fact that it has
+    none, on its next probe without that counting as a change.
     """
     sync = ToolSync()
     for seen in probed:
@@ -129,8 +136,16 @@ def sync_tools(
                 annotations=seen.annotations,
                 schema_hash=digest,
             )
+            added = [] if first_discovery else [ToolChangeKind.ADDED]
+            if added:
+                tool.note_change(set(added), now)
             sync.staged.append(
-                StagedTool(tool=tool, version=_first_version(tool, now), served_differently=True)
+                StagedTool(
+                    tool=tool,
+                    changes=added,
+                    version=_first_version(tool, now, added),
+                    served_differently=True,
+                )
             )
             continue
         changes: set[ToolChangeKind] = {ToolChangeKind.REAPPEARED} if row.is_stale else set()

@@ -53,6 +53,7 @@ Playwright test title, the recording filename, and this table.
 | E2E-48 | Publish a bundle through an endpoint and give a script a key for it (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`endpoints`](../../../openspec/specs/endpoints/spec.md) | EP-7, AUTH-23, DOC-23, DOC-27 | `E2E-48__endpoints__publish-a-bundle-through-an-endpoint.webm` |
 | E2E-49 | Call a tool in the Inspector and read its result (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-9, DOC-23, DOC-27 | `E2E-49__admin-ui__call-a-tool-in-the-inspector.webm` |
 | E2E-50 | A tool whose upstream description changes is flagged changed, shown as a diff and acknowledged **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-15, UPS-44, UPS-45 | `E2E-50__admin-ui__curation-changed-tool-diff-and-acknowledge.webm` |
+| E2E-51 | A server that requires approval withholds a changed tool until it is approved, and a tool can be deactivated **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-16, UPS-46, UPS-47, UPS-48 | `E2E-51__admin-ui__curation-require-approval-and-deactivate.webm` |
 
 ## Requirements referenced
 
@@ -117,3 +118,7 @@ Playwright test title, the recording filename, and this table.
 | UI-15 | `admin-ui` | The admin UI SHALL show a changed badge on every tool marked changed (UPS-45), in the discovered tools of the upstream server's detail page and in the bundle… |
 | UPS-44 | `upstreams` | Every version after the first SHALL be classified against the one before it, with one or more of: - text: the title, the description or the annotations diffe… |
 | UPS-45 | `upstreams` | A tool SHALL be marked changed from the first classified change after the version an admin last acknowledged until an admin acknowledges it again, with POST … |
+| UI-16 | `admin-ui` | The Settings page SHALL offer the gateway-wide tool approval policy (UPS-46) as a choice of Flag and Require approval, each with a one-line explanation, and … |
+| UPS-46 | `upstreams` | A tool approval policy SHALL decide what clients are served while a tool is marked changed (UPS-45). It has two modes: flag (the tool is served with its newe… |
+| UPS-47 | `upstreams` | A tool that discovery finds for the first time SHALL be recorded as a change of kind added (UPS-44), with an audit record like any other change, and marked c… |
+| UPS-48 | `upstreams` | An admin SHALL be able to deactivate and activate a single tool with POST /api/v1/upstreams/{name}/tools/{tool}:deactivate and :activate (access upstreams:wr… |

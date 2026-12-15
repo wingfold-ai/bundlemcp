@@ -97,7 +97,7 @@ class RuntimeConfig:
                 return
             async with self._units.open() as uow:
                 rows = await uow.config_entries.all()
-            overrides: dict[str, bool | int | float] = {}
+            overrides: dict[str, bool | int | float | str] = {}
             for row in rows:
                 if row.key not in DEFAULTS:
                     continue  # stale/unknown keys are ignored, not fatal

@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from bundlemcp.domain.servers.tool_change_kind import ToolChangeKind
+from bundlemcp.domain.servers.tool_serving import ToolServing
 
 
 class BundleToolRead(BaseModel):
@@ -38,6 +39,11 @@ class BundleToolRead(BaseModel):
         description="True when the latest successful discovery of the owning server no longer "
         "listed the tool. A stale tool is not served but keeps this curation, and is served "
         "with it again if the server lists it again"
+    )
+    serving: ToolServing = Field(
+        description="Whether the owning server's tool is served at all, before this bundle's "
+        "curation, and if not, why: served, server_suspended, deactivated, stale or "
+        "awaiting_approval"
     )
     changed: bool = Field(
         description="True while discovery has found a change to the upstream tool that no admin "

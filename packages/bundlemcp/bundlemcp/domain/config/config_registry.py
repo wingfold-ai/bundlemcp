@@ -1,5 +1,6 @@
 """The registry of runtime-tunable keys: what exists, and how a value is validated."""
 
+from enum import StrEnum
 from typing import Any
 
 from annotated_types import Ge, Le
@@ -15,10 +16,11 @@ class ConfigSetting(BaseModel):
 
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
-    default: bool | int | float = Field(description="Value in effect when nothing is stored")
-    value_type: type[bool] | type[int] | type[float] = Field(
+    default: bool | int | float | str = Field(description="Value in effect when nothing is stored")
+    value_type: type[bool] | type[int] | type[float] | type[StrEnum] = Field(
         description="Type a stored value must already have; nothing is converted, so a "
-        "bool is not an int and a string is not a number"
+        "bool is not an int and a string is not a number. A choice of values is a string "
+        "that names one of them"
     )
     minimum: int | float | None = Field(
         default=None, description="Smallest value accepted, inclusive; None for no lower bound"
@@ -27,8 +29,10 @@ class ConfigSetting(BaseModel):
         default=None, description="Largest value accepted, inclusive; None for no upper bound"
     )
 
-    def coerce(self, value: Any) -> bool | int | float:
+    def coerce(self, value: Any) -> bool | int | float | str:
         """The value as the key's type and within its bounds, or a ValueError saying why not."""
+        if issubclass(self.value_type, StrEnum):
+            return self._choice(value)
         try:
             coerced = TypeAdapter(self.value_type).validate_python(value, strict=True)
         except ValidationError as exc:
@@ -40,6 +44,13 @@ class ConfigSetting(BaseModel):
         if self.maximum is not None and coerced > self.maximum:
             raise ValueError(f"must be at most {self.maximum}")
         return coerced
+
+    def _choice(self, value: Any) -> str:
+        """A string naming one of the key's values, stored as that plain string."""
+        choices = [member.value for member in self.value_type]  # type: ignore[attr-defined]
+        if not isinstance(value, str) or value not in choices:
+            raise ValueError(f"must be one of {', '.join(choices)}")
+        return value
 
 
 def _setting(field: FieldInfo) -> ConfigSetting:
@@ -58,7 +69,7 @@ DEFAULTS: dict[str, ConfigSetting] = {
 }
 
 
-def coerce(key: str, value: Any) -> bool | int | float:
+def coerce(key: str, value: Any) -> bool | int | float | str:
     """Validate a raw (JSON) value against the key's registered type."""
     if key not in DEFAULTS:
         raise UnknownConfigKey(key)

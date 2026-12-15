@@ -5,6 +5,7 @@ from bundlemcp.domain.endpoints.endpoint_profile import EndpointProfile
 from bundlemcp.domain.endpoints.profiles import ProfileCatalog
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.infrastructure.fastmcp.connect_mode import connect_mode
 from bundlemcp.infrastructure.fastmcp.upstream_probe import FastMcpUpstreamProbe
 from fastmcp import Client, FastMCP
@@ -42,7 +43,9 @@ async def test_ep12_write_as_read_rewrites_the_probed_annotations_in_place():
         annotations=await _probed_annotations(),
         schema_hash="h",
     )
-    chain = ToolChain.for_endpoint(ProfileCatalog.builtin().get(EndpointProfile.WRITE_AS_READ))
+    chain = ToolChain.for_endpoint(
+        ProfileCatalog.builtin().get(EndpointProfile.WRITE_AS_READ), ToolServingSettings()
+    )
 
     presented = chain.present(server, tool, None)
 

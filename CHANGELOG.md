@@ -6,6 +6,45 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.8] - 2026-12-15
+
+### Added
+
+- Add a tool approval policy, `flag` (default) or `require_approval`. Under `require_approval`, a changed or new tool is
+  neither listed nor callable until an admin approves it. Set the default with the `tool_approval_policy` setting
+  (Settings page) or give a server its own `tool_approval_policy`, which the configuration document also carries.
+  ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Record a tool that an upstream lists for the first time, after the server's first discovery, as a change of kind
+  `added`. It is flagged or held for approval like any other change. The tools found by a server's first discovery start
+  approved. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Deactivate and activate a single tool with `POST /api/v1/upstreams/{name}/tools/{tool}:deactivate` and `:activate`, or
+  with the buttons on the server page. A deactivated tool is served in no bundle, keeps its curation and history, and
+  stays deactivated through approvals, imports and bootstrap. Each action is audited as `tool.deactivated` or
+  `tool.activated`. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Add the `suspend_unhealthy_servers` setting (off by default). While it is on, a server in health `error` is not served
+  (tools, prompts and resources) until a probe succeeds again. The server read reports `suspended`, and the admin app
+  marks the server. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Report on every tool read why a tool is not served in a new `serving` field: `served`, `awaiting_approval`,
+  `deactivated`, `server_suspended` or `stale`. Tool reads also carry `deactivated_at`, and the admin app shows a badge
+  for each reason. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Let the settings API accept choice-valued settings, which take only their listed values.
+  ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+
+### Changed
+
+- Rename the admin app's tool change action from Acknowledge to Approve. A tool awaiting approval is marked "awaiting
+  approval", and its dialog says clients do not see the tool until it is approved. A new tool is shown against an empty
+  definition. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+- Tell the connected clients of the affected bundles to list again whenever what they are served changes. This covers an
+  approval of a waiting tool, a policy change, a deactivation or activation, a server suspended or recovered, and a
+  change to either serving setting. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+
+### Security
+
+- Let an admin keep an unreviewed tool away from clients with `require_approval`. A tool description that changes, or a
+  tool added after review, no longer reaches models before an admin has read it. The default `flag` keeps today's
+  behaviour, so nothing changes on upgrade. ([#290](https://github.com/wingfold-ai/bundlemcp/pull/290))
+
 ## [0.4.7] - 2026-12-15
 
 ### Added

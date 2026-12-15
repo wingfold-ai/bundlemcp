@@ -29,22 +29,45 @@ from bundlemcp.application.management.profile_service import ProfileService
 from bundlemcp.application.management.server_inspection_service import ServerInspectionService
 from bundlemcp.application.management.server_json_importer import ServerJsonImporter
 from bundlemcp.application.management.server_service import ServerService
+from bundlemcp.application.management.tool_availability_service import ToolAvailabilityService
 from bundlemcp.application.management.tool_history_service import ToolHistoryService
 from bundlemcp.application.management.upstream_oauth_config_service import (
     UpstreamOAuthConfigService,
 )
 from bundlemcp.application.management.user_service import UserService
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 
 
-def get_server_service(request: Request, uow: UnitOfWorkProvider) -> ServerService:
+async def get_tool_serving(request: Request) -> ToolServingSettings:
+    """The settings that decide which tools are served, as this replica has them cached."""
+    return (await request.app.state.container.runtime_config.settings()).tool_serving
+
+
+ToolServingProvider = Annotated[ToolServingSettings, Depends(get_tool_serving)]
+
+
+def get_server_service(
+    request: Request, uow: UnitOfWorkProvider, serving: ToolServingProvider
+) -> ServerService:
     container = request.app.state.container
     return ServerService(
-        uow, discovery=container.discovery, public_base=container.settings.public_base
+        uow,
+        discovery=container.discovery,
+        public_base=container.settings.public_base,
+        serving=serving,
     )
 
 
-def get_tool_history_service(uow: UnitOfWorkProvider) -> ToolHistoryService:
-    return ToolHistoryService(uow)
+def get_tool_history_service(
+    uow: UnitOfWorkProvider, serving: ToolServingProvider
+) -> ToolHistoryService:
+    return ToolHistoryService(uow, serving=serving)
+
+
+def get_tool_availability_service(
+    uow: UnitOfWorkProvider, serving: ToolServingProvider
+) -> ToolAvailabilityService:
+    return ToolAvailabilityService(uow, serving=serving)
 
 
 def get_server_inspection_service(
@@ -72,8 +95,12 @@ def get_upstream_oauth_config_service(
     )
 
 
-def get_bundle_service(request: Request, uow: UnitOfWorkProvider) -> BundleService:
-    return BundleService(uow, public_base=request.app.state.container.settings.public_base)
+def get_bundle_service(
+    request: Request, uow: UnitOfWorkProvider, serving: ToolServingProvider
+) -> BundleService:
+    return BundleService(
+        uow, public_base=request.app.state.container.settings.public_base, serving=serving
+    )
 
 
 def get_bundle_prompt_service(uow: UnitOfWorkProvider) -> BundlePromptService:
@@ -127,7 +154,9 @@ def get_config_export_service(request: Request, uow: UnitOfWorkProvider) -> Conf
     return ConfigExportService(uow, cipher=request.app.state.container.token_cipher)
 
 
-def get_config_import_service(request: Request) -> ConfigImportService:
+def get_config_import_service(
+    request: Request, serving: ToolServingProvider
+) -> ConfigImportService:
     # the import owns its transaction, so it opens its own unit of work
     container = request.app.state.container
     return ConfigImportService(
@@ -137,6 +166,7 @@ def get_config_import_service(request: Request) -> ConfigImportService:
         connections=container.upstream_connections,
         profiles=container.profiles,
         public_base=container.settings.public_base,
+        serving=serving,
     )
 
 
@@ -166,6 +196,9 @@ def get_caller_resolver(request: Request, uow: UnitOfWorkProvider) -> CallerReso
 
 ServerServiceProvider = Annotated[ServerService, Depends(get_server_service)]
 ToolHistoryServiceProvider = Annotated[ToolHistoryService, Depends(get_tool_history_service)]
+ToolAvailabilityServiceProvider = Annotated[
+    ToolAvailabilityService, Depends(get_tool_availability_service)
+]
 ServerInspectionServiceProvider = Annotated[
     ServerInspectionService, Depends(get_server_inspection_service)
 ]

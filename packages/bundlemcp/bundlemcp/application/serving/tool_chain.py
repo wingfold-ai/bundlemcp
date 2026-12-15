@@ -11,16 +11,18 @@ from bundlemcp.domain.bundles.override_stage import OverrideStage
 from bundlemcp.domain.bundles.presented_name import PresentedName
 from bundlemcp.domain.bundles.presented_tool import PresentedTool
 from bundlemcp.domain.bundles.profile_stage import ProfileStage
-from bundlemcp.domain.bundles.stale_tool_filter import StaleToolFilter
+from bundlemcp.domain.bundles.serving_gate import ServingGate
 from bundlemcp.domain.endpoints.profiles.endpoint_profile_preset import EndpointProfilePreset
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.tool import Tool
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 
 
 class ToolChain(BaseModel):
     """The ordered stages every listed and every called tool of an endpoint passes.
 
-    Stale and curation filters, the endpoint's profile and the per-tool
+    The serving gate (suspended, deactivated, stale and unapproved tools), the
+    curation filter, the endpoint's profile and the per-tool
     overrides present the tools; their output is the one tool set behind both
     ``tools/list`` and ``tools/call``. The call stages that follow (metering,
     then audit) admit each call and hear how it ended.
@@ -32,10 +34,13 @@ class ToolChain(BaseModel):
 
     @classmethod
     def for_endpoint(
-        cls, preset: EndpointProfilePreset, call_stages: tuple[ChainStage, ...] = ()
+        cls,
+        preset: EndpointProfilePreset,
+        serving: ToolServingSettings,
+        call_stages: tuple[ChainStage, ...] = (),
     ) -> ToolChain:
         """The chain of an endpoint with this profile; without call stages it only presents."""
-        presenting = (StaleToolFilter(), CurationFilter(), ProfileStage(preset=preset))
+        presenting = (ServingGate(settings=serving), CurationFilter(), ProfileStage(preset=preset))
         return cls(
             stages=(
                 *(PresentationStage(stage=stage) for stage in presenting),

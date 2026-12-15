@@ -95,8 +95,11 @@ class ToolCall:
         self._correlation_id = uuid.uuid4().hex
         self._arguments: dict[str, Any] = message.param("arguments", {})
         endpoint = ctx.view.endpoint
+        # only the call stages act here: the tool was presented when the view was loaded
         self._chain = ToolChain.for_endpoint(
-            support.profiles.get(endpoint.profile), support.call_stages
+            support.profiles.get(endpoint.profile),
+            support.runtime_config.snapshot.tool_serving,
+            support.call_stages,
         )
         self._call = ChainCall(
             context=MeterContext(

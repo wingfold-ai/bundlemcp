@@ -22,6 +22,7 @@ from bundlemcp.api.mcp.routing.authentication import (
 from bundlemcp.application.contracts.persistence.audit_sink import AuditSink
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWorkFactory
 from bundlemcp.application.serving.bundle_view_loader import load_bundle_view
+from bundlemcp.application.serving.runtime_config import RuntimeConfig
 from bundlemcp.domain.access.caller_identity import CallerIdentity
 from bundlemcp.domain.audit.audit_record import AuditRecord
 from bundlemcp.domain.audit.audit_status import AuditStatus
@@ -49,6 +50,7 @@ class AdmissionGate:
         audit: AuditSink,
         public_base: str,
         profiles: ProfileCatalog,
+        runtime_config: RuntimeConfig,
     ) -> None:
         self._unit_of_work_factory = unit_of_work_factory
         self._authentication = authentication
@@ -58,6 +60,7 @@ class AdmissionGate:
         public = urlsplit(public_base)
         self._public_origin = f"{public.scheme}://{public.netloc}"
         self._profiles = profiles
+        self._runtime_config = runtime_config
 
     def _cors_for(self, request: Request, endpoint: Endpoint) -> CorsGrant:
         """The grant for the request's browser origin, or a 403 if the endpoint refuses it."""
@@ -116,8 +119,10 @@ class AdmissionGate:
         not entitled to the endpoint is audited as denied, ``forbidden``; the
         answer is the same as for any refused credential.
         """
+        # cached per replica; read before the unit of work so a reload never nests in it
+        serving = (await self._runtime_config.settings()).tool_serving
         async with self._unit_of_work_factory.open() as uow:
-            view = await load_bundle_view(uow, endpoint_name, self._profiles)
+            view = await load_bundle_view(uow, endpoint_name, self._profiles, serving)
             if view is None:
                 raise RequestRejected(JSONResponse({"error": "not found"}, status_code=404))
             bind_request_fields(endpoint=view.endpoint.name)

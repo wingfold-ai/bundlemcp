@@ -12,6 +12,7 @@ from bundlemcp.domain.servers.listing_snapshot_mode import ListingSnapshotMode
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.protocol_mode import ProtocolMode
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 
 
 class ServerRead(EntityRead):
@@ -54,6 +55,17 @@ class ServerRead(EntityRead):
         "answered: 'auto' (from the listing stored at discovery when every caller may be shown "
         "it), 'shared' (from the stored listing, for every caller) or 'live' "
         "(always asking the server)",
+    )
+    tool_approval_policy: ToolApprovalPolicy | None = Field(
+        description="What clients are served while one of the server's tools has an "
+        "unapproved change: 'flag' (the new definition, marked) or 'require_approval' (nothing "
+        "until approved); null inherits the gateway-wide setting tool_approval_policy"
+    )
+    suspended: bool = Field(
+        default=False,
+        description="True while the server is not served at all because its health is error "
+        "and the setting suspend_unhealthy_servers is on; it is served again after its next "
+        "successful probe",
     )
     protocol_version: str | None = Field(
         description="MCP revision negotiated at the last successful probe; null until the "

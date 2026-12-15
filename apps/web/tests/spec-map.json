@@ -507,6 +507,19 @@
         "UPS-45"
       ],
       "new": true
+    },
+    {
+      "id": "E2E-51",
+      "testFile": "curation.spec.ts",
+      "slug": "curation-require-approval-and-deactivate",
+      "title": "A server that requires approval withholds a changed tool until it is approved, and a tool can be deactivated",
+      "requirements": [
+        "UI-16",
+        "UPS-46",
+        "UPS-47",
+        "UPS-48"
+      ],
+      "new": true
     }
   ]
 }

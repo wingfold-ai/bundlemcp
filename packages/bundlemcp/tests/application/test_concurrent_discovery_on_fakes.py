@@ -9,6 +9,7 @@ from bundlemcp.application.discovery.discovery_service import DiscoveryService
 from bundlemcp.application.management.server_service import ServerService
 from bundlemcp.application.schemas import ServerUpsert
 from bundlemcp.domain.servers.probed_tool import ProbedTool
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.system_clock import SystemClock
 from bundlemcp.infrastructure.memory.in_memory_unit_of_work import (
     InMemoryUnitOfWork,
@@ -74,7 +75,7 @@ def uow() -> InMemoryUnitOfWork:
 
 async def _registered(uow: InMemoryUnitOfWork, name: str) -> uuid.UUID:
     server = await ServerService(
-        uow, discovery=NoopToolDiscovery(), public_base="http://gw"
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
     ).upsert(ServerUpsert(name=name, url=f"http://{name}/mcp"))
     return server.id
 
@@ -137,9 +138,12 @@ class HeldProbe:
 
 async def _delete(units: InMemoryUnitOfWorkFactory, name: str) -> None:
     async with units.open() as uow:
-        await ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw").delete(
-            name
-        )
+        await ServerService(
+            uow,
+            discovery=NoopToolDiscovery(),
+            public_base="http://gw",
+            serving=ToolServingSettings(),
+        ).delete(name)
 
 
 async def test_ups40_a_delete_waits_for_a_running_discovery_and_the_server_stays_deleted(uow):

@@ -11,6 +11,7 @@ from bundlemcp.domain.servers.health_status import HealthStatus
 from bundlemcp.domain.servers.identity_mode import IdentityMode
 from bundlemcp.domain.servers.listing_snapshot_mode import ListingSnapshotMode
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 from bundlemcp.domain.shared.clock import utcnow
 from bundlemcp.infrastructure.postgres.utc_datetime import timestamp_column
 
@@ -78,6 +79,11 @@ class McpServerRow(SQLModel, table=True):
         sa_column=Column(String, nullable=False, server_default=text("'auto'")),
         description="Whether prompt and resource lists are served from the discovery snapshot: "
         "'auto', 'shared' or 'live'",
+    )
+    tool_approval_policy: ToolApprovalPolicy | None = Field(
+        default=None,
+        sa_type=String,
+        description="'flag' or 'require_approval'; None inherits the gateway-wide default",
     )
     protocol_version: str | None = Field(
         default=None,

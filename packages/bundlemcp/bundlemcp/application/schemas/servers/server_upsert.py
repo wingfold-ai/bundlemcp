@@ -8,6 +8,7 @@ from bundlemcp.domain.servers.listing_snapshot_mode import ListingSnapshotMode
 from bundlemcp.domain.servers.protocol_mode import NegotiationMode, ProtocolMode
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
 from bundlemcp.domain.servers.server_changes import ServerChanges
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 from bundlemcp.domain.shared.resource_names import ServerName
 
 DEPRECATED_SESSION_ALIAS = "legacy"
@@ -77,6 +78,14 @@ class ServerUpsert(BaseModel):
         "private by default; 'live' always asks the server. Omitted on create it is 'auto'; "
         "omitted on update, the stored value is kept. Changing it does not contact the server",
     )
+    tool_approval_policy: ToolApprovalPolicy | None = Field(
+        default=None,
+        description="What clients are served while one of this server's tools has a change no "
+        "admin has approved: 'flag' serves the new definition and marks the tool, "
+        "'require_approval' serves the tool only once an admin approves it. Null inherits the "
+        "gateway-wide setting tool_approval_policy. Omitted on create it is null; omitted on "
+        "update, the stored value is kept. Changing it does not contact the server",
+    )
     transport: Literal["streamable-http"] | None = Field(
         default=None,
         description="Upstream transport. Only streamable-http is supported; the field exists "
@@ -133,4 +142,6 @@ class ServerUpsert(BaseModel):
             send_identity_header=self.send_identity_header,
             protocol_mode=self.protocol_mode,
             listing_snapshot=self.listing_snapshot,
+            tool_approval_policy=self.tool_approval_policy,
+            sets_tool_approval_policy="tool_approval_policy" in self.model_fields_set,
         )

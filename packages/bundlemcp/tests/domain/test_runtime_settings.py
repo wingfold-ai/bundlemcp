@@ -1,8 +1,11 @@
 """The registry of runtime-tunable keys, and the typed settings it is derived from."""
 
+from enum import StrEnum
+
 import pytest
 from bundlemcp.domain.config.config_registry import DEFAULTS, coerce
 from bundlemcp.domain.config.runtime_settings import KIB, MIB
+from bundlemcp.domain.servers.tool_approval_policy import ToolApprovalPolicy
 
 REGISTRY = {
     "call_timeout": (float, 60.0, None, None),
@@ -20,6 +23,8 @@ REGISTRY = {
     "upstream_sessions_max": (int, 256, 1, None),
     "upstream_sessions_per_server_max": (int, 32, 1, None),
     "upstream_session_idle_timeout": (int, 300, 1, None),
+    "tool_approval_policy": (ToolApprovalPolicy, "flag", None, None),
+    "suspend_unhealthy_servers": (bool, False, None, None),
 }
 
 
@@ -32,8 +37,10 @@ def test_ses18_the_registry_keys_defaults_and_bounds() -> None:
 
     assert actual == REGISTRY
     for key, (value_type, default, _, _) in REGISTRY.items():
-        assert type(DEFAULTS[key].default) is value_type, key
-        assert type(default) is value_type, key
+        # a choice of values is stored as the plain string that names one of them
+        stored_type = str if issubclass(value_type, StrEnum) else value_type
+        assert type(DEFAULTS[key].default) is stored_type, key
+        assert type(default) is stored_type, key
 
 
 @pytest.mark.parametrize(
@@ -57,6 +64,16 @@ def test_ses18_the_registry_keys_defaults_and_bounds() -> None:
         ("max_request_bytes", 64 * KIB - 1, "max_request_bytes must be at least 65536"),
         ("max_request_bytes", 64 * MIB + 1, "max_request_bytes must be at most 67108864"),
         ("session_lifetime", -1, "session_lifetime must be at least 0"),
+        (
+            "tool_approval_policy",
+            "hold",
+            "tool_approval_policy must be one of flag, require_approval",
+        ),
+        (
+            "tool_approval_policy",
+            True,
+            "tool_approval_policy must be one of flag, require_approval",
+        ),
     ],
 )
 def test_ses18_rejected_values_keep_their_messages(key: str, value: object, message: str) -> None:

@@ -42,9 +42,9 @@ stations:
       - title: Detect and warn
         note: Notice when an upstream changes a tool's description or schema.
       - title: Review before serving
-        note: A changed tool waits for an admin before clients see it.
+        note: Per server, a changed or new tool can wait for an admin's approval.
       - title: Temporary deactivation
-        note: Take a tool or server out of service without deleting it.
+        note: Take a tool out of service, and suspend servers while they fail.
   - title: Then
     tag: v1.0
     state: planned

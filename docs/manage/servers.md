@@ -300,7 +300,8 @@ request instead.
 ## Tools and health
 
 `GET /api/v1/upstreams/{name}/tools` lists the cached tools with their input and output schema, annotations, `stale`
-flag, `last_seen_at` and change state (see [Changed tools](#changed-tools)).
+flag, `last_seen_at`, change state (see [Changed tools](#changed-tools)), `deactivated_at` and `serving` (see
+[Why a tool is not served](#tool-serving)).
 `POST /api/v1/upstreams/{name}:refresh-tools` re-probes and re-discovers; the result reports how many tools were
 discovered and how many changed: new, redefined, gone stale or back again. A discovery that finds exactly what is cached
 writes no tool and tells no client to re-list. Discoveries of one server never overlap, on any replica: a refresh that
@@ -331,8 +332,10 @@ the refresh endpoint when you do not want to wait.
 
 A tool's description is the prompt of the model that decides whether to call it, so an upstream that changes it after
 you reviewed the tool changes what your clients' models are told. bundlemcp keeps every definition a discovery found
-and marks a tool **changed** until an admin has looked at it. Clients are still served the newest definition at once;
-the marker tells you, it does not hold the change back.
+and marks a tool **changed** until an admin has approved it. Whether clients see a changed tool before that depends on
+the [approval policy](#tool-approval): by default they are served the newest definition at once, and the marker only
+tells you.
+
 
 Each new definition (title, description, input schema, output schema, annotations) is stored as a numbered version, and
 the newest 50 of each tool are kept. Every change is classified:
@@ -344,11 +347,13 @@ the newest 50 of each tool are kept. Every change is classified:
 | `schema_breaking` | Any other schema change: an argument removed, retyped or made required, a nested change, an output schema dropped. |
 | `removed` | The upstream stopped listing the tool (it is [stale](#tools-and-health)). |
 | `reappeared` | A stale tool came back. |
+| `added` | The upstream lists a tool for the first time, after the server's first discovery. The tools of that first discovery start approved: registering the server is their review. |
 
 The **Tools** card on the server page shows a *changed* badge (red when a change was breaking). It opens the
-differences between the acknowledged version and the current one: the description word by word, the schemas and
-annotations line by line. **Acknowledge** records the current version as reviewed and clears the badge for every
-bundle; it needs the `upstreams:write` access. The servers list counts each server's changed tools, and a bundle's
+differences between the approved version and the current one: the description word by word, the schemas and
+annotations line by line; a new tool shows its whole definition. **Approve** records the current version as reviewed
+and clears the badge for every bundle; it needs the `upstreams:write` access. In the API it is the `:acknowledge`
+action. The servers list counts each server's changed tools, and a bundle's
 curation table carries the same badge.
 
 | Route | Access | |
@@ -363,7 +368,58 @@ script can watch for them without the admin app. An acknowledgement is audited a
 
 The first discovery after upgrading to a release with this feature records each tool's output schema once, without
 marking anything changed. The history covers what a server *says* about its tools, not what they do: a server that
-changes its behaviour behind an unchanged definition is not detected.
+changes its behaviour behind an unchanged definition is not detected, and approving a change reviews the server's
+words, not its code.
+
+### Tool approval {#tool-approval}
+
+The **approval policy** decides what clients are served while a tool is marked changed:
+
+| Policy | A changed or new tool |
+|---|---|
+| `flag` (default) | Is served with its newest definition at once and only marked. |
+| `require_approval` | Is neither listed nor callable until an admin approves it. A client that calls it meanwhile gets the same error as for an unknown tool. |
+
+The gateway-wide default is the runtime setting `tool_approval_policy`, on the admin app's **Settings** page
+(*Serving tools*). Each server can inherit it or set its own on its page (*Tool changes*), or in the API with the
+server field `tool_approval_policy` (`null` inherits). The field is part of the
+[configuration document](/manage/export-import); an export leaves out a policy that inherits, so importing it keeps
+the target's value. Setting it does not contact the server.
+
+The policy is applied whenever tools are listed or called, not when the change was found, so switching a server to
+`require_approval` takes its already-changed tools out of service at once, and switching back serves them again.
+Approving, changing a policy, and every deactivation or activation below tell the connected clients of the affected
+bundles to list tools again.
+
+There is deliberately no mode that keeps serving the previously approved definition until approval: calls would still
+run the upstream's new code, so it would hide the new text without making the tool any safer.
+
+### Deactivating a tool {#deactivating-a-tool}
+
+**Deactivate** on a tool of the server page takes that tool out of service in every bundle until **Activate** puts it
+back. Its curation, overrides and history are kept, discovery still records changes to it, and approving a change does
+not activate it. Deactivation is operational state rather than configuration: the configuration document does not
+carry it, and an import or bootstrap leaves it as it is.
+
+| Route | Access | |
+|---|---|---|
+| `POST /api/v1/upstreams/{name}/tools/{tool}:deactivate` | `upstreams:write` | Stop serving the tool; answers the tool. |
+| `POST /api/v1/upstreams/{name}/tools/{tool}:activate` | `upstreams:write` | Serve it again; answers the tool. |
+
+Each is audited as the management action `tool.deactivated` or `tool.activated`. To take a whole server out of a bundle,
+disable it as a member of that bundle.
+
+### Why a tool is not served {#tool-serving}
+
+Tool reads (`GET /api/v1/upstreams/{name}/tools`, `/changed-tools`, and a bundle's tool curation) carry `serving`:
+`served`, or the reason it is not, which the admin app shows as a badge. When several apply, the first one is reported:
+
+| `serving` | Badge | |
+|---|---|---|
+| `server_suspended` | *server suspended* | The server is in error and failing servers are [suspended](#suspending-failing-servers). |
+| `deactivated` | *deactivated* | An admin deactivated the tool. |
+| `stale` | *stale* | The upstream no longer lists it. |
+| `awaiting_approval` | *awaiting approval* | It is marked changed and its server requires approval. |
 
 ### Prompt and resource lists {#prompt-and-resource-lists}
 
@@ -419,6 +475,19 @@ live `tools/call` requests all count: a call counts as a failure when the upstre
 something that is not MCP, and as a success when it got any MCP answer, a tool error included. A refused credential, a
 timeout and a cancelled call count as neither. The count is shared by every gateway replica, so failures seen on
 different replicas add up, and a change to `server_error_attempts` applies from the next failure without a restart.
+
+#### Suspending failing servers {#suspending-failing-servers}
+
+A server in `error` is still served by default, so clients keep seeing tools that cannot answer. With the runtime
+setting `suspend_unhealthy_servers` on (*Suspend failing servers* on the **Settings** page), a server whose health is
+`error` is not served in any bundle: its tools are neither listed nor callable, and its prompts and resources are left
+out. The server's read reports `suspended: true`, and the admin app marks it *suspended*. Discovery keeps probing it,
+on the periodic refresh and on a manual **Refresh tools**, and the first successful probe serves it again. Both moves,
+and turning the setting on or off while a server is in error, tell the clients of its bundles to list again.
+
+A suspended server gets no live calls, so it comes back only after a probe: at the latest one refresh interval
+(`BUNDLEMCP_DISCOVERY_REFRESH_INTERVAL`, 30 minutes by default) after it recovers. The setting is off by default, so
+upgrading does not hide servers that are already in error.
 
 `connection_state` says *why*, and is updated on every probe: the states of
 [inspection](#inspecting-a-server-before-registering-it), plus `account_required` (upstream OAuth is set up but nobody

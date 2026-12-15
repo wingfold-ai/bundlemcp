@@ -10,6 +10,7 @@ from bundlemcp.application.management.server_service import ServerService
 from bundlemcp.application.serving.runtime_config import RuntimeConfig
 from bundlemcp.domain.servers.connection_state import ConnectionState
 from bundlemcp.domain.servers.health_status import HealthStatus
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.clock import Clock
 from bundlemcp.domain.shared.system_clock import SystemClock
 from bundlemcp.infrastructure.fastmcp.connect_mode import connect_mode
@@ -141,7 +142,9 @@ class HeldProbe:
 
 
 def _servers(uow) -> ServerService:
-    return ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    return ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
 
 
 async def _stored_servers(engine) -> list[McpServerRow]:

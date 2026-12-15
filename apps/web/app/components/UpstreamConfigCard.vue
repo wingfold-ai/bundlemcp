@@ -22,6 +22,14 @@ const listingSnapshot = useEditableField<Schemas["ListingSnapshotMode"]>(
   () => props.server.listing_snapshot,
 );
 const identityMode = useEditableField<Schemas["IdentityMode"]>(() => props.server.identity_mode);
+// "" stands for inheriting the gateway-wide default
+const approvalPolicy = useEditableField<Schemas["ToolApprovalPolicy"] | "">(
+  () => props.server.tool_approval_policy ?? "",
+);
+const { data: config } = useConfig();
+const defaultPolicy = computed(
+  () => (config.value.tool_approval_policy as Schemas["ToolApprovalPolicy"] | undefined) ?? "flag",
+);
 const sendIdentityHeader = useEditableField(() => props.server.send_identity_header);
 const fwdRows = useEditableField<HeaderRow[]>(() => headersToRows(props.server.forward_headers));
 const staticHeaderNames = computed(() => props.server.static_header_names ?? []);
@@ -50,6 +58,7 @@ const {
         send_identity_header: sendIdentityHeader.value,
         protocol_mode: protocolMode.value,
         listing_snapshot: listingSnapshot.value,
+        tool_approval_policy: approvalPolicy.value || null,
         forward_headers: rowsToHeaders(fwdRows.value, { emptyValue: "keep" }),
         // an empty map keeps the stored secrets; only new or replacement pairs are sent
         static_headers: rowsToHeaders(hdrRows.value, { emptyValue: "keep" }),
@@ -61,6 +70,9 @@ const {
       queryKeys.upstream(props.server.name),
       queryKeys.upstreamOAuth(props.server.name),
       queryKeys.upstreams,
+      // the policy decides which of the server's tools are served
+      queryKeys.upstreamTools(props.server.name),
+      queryKeys.bundles,
     ],
   },
 );
@@ -109,6 +121,20 @@ async function fixMismatch() {
         class="wf-input"
         data-testid="input-description"
       />
+    </div>
+    <div>
+      <label class="wf-label" for="input-approval-policy">Tool changes</label>
+      <select
+        id="input-approval-policy"
+        v-model="approvalPolicy"
+        class="wf-input"
+        data-testid="input-approval-policy"
+      >
+        <option value="">Inherit (currently {{ APPROVAL_POLICY_LABEL[defaultPolicy] }})</option>
+        <option value="flag">{{ APPROVAL_POLICY_LABEL.flag }}</option>
+        <option value="require_approval">{{ APPROVAL_POLICY_LABEL.require_approval }}</option>
+      </select>
+      <p class="wf-help">{{ APPROVAL_POLICY_HELP[approvalPolicy || defaultPolicy] }}.</p>
     </div>
     <div>
       <label class="wf-label" for="input-auth-mode">Auth mode</label>

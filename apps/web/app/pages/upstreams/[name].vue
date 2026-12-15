@@ -102,6 +102,14 @@ async function deleted() {
         <span v-if="server.protocol_version" class="text-muted">
           · MCP {{ server.protocol_version }}
         </span>
+        <UBadge
+          v-if="server.suspended"
+          icon="i-lucide-circle-pause"
+          color="error"
+          variant="subtle"
+          data-testid="server-suspended"
+          >suspended: not served until a probe reaches it again</UBadge
+        >
       </div>
 
       <!-- keyed, so another server always starts from its own values -->

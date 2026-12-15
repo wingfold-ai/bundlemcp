@@ -10,19 +10,29 @@ from bundlemcp.application.management.upstream_credential_revocation import (
     UpstreamCredentialRevocation,
 )
 from bundlemcp.application.schemas import DiscoveryResult, Page, ServerRead, ServerUpsert, ToolRead
+from bundlemcp.application.serving.bundle_invalidation import invalidate_server_bundles
 from bundlemcp.domain.access.principal import Principal
 from bundlemcp.domain.servers.mcp_server import McpServer
 from bundlemcp.domain.servers.self_reference import (
     addresses_gateway_endpoint,
     self_reference_refusal,
 )
+from bundlemcp.domain.servers.tool_serving import ToolServing
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.servers.url_change import UrlChange
 from bundlemcp.domain.shared.resource_names import server_name as server_name_type
 from bundlemcp.domain.upstream_oauth.upstream_grant import UpstreamGrant
 
 
 class ServerService(NamedResourceService[McpServer, ServerRead]):
-    def __init__(self, uow: UnitOfWork, discovery: ToolDiscovery, *, public_base: str) -> None:
+    def __init__(
+        self,
+        uow: UnitOfWork,
+        discovery: ToolDiscovery,
+        *,
+        public_base: str,
+        serving: ToolServingSettings,
+    ) -> None:
         super().__init__(
             uow, repo=uow.servers, read_model=ServerRead, entity_type="server", label="server"
         )
@@ -30,6 +40,14 @@ class ServerService(NamedResourceService[McpServer, ServerRead]):
         self._policy = PerUserUpstreamCheck(uow)
         self._revocation = UpstreamCredentialRevocation(uow)
         self._public_base = public_base
+        self._serving = serving
+
+    def _read(self, entity: McpServer) -> ServerRead:
+        return (
+            super()
+            ._read(entity)
+            .model_copy(update={"suspended": ToolServing.suspends(entity, self._serving)})
+        )
 
     async def upsert(self, body: ServerUpsert, *, actor: Principal | None = None) -> ServerRead:
         """Config-only upsert by natural key; idempotent; never blocks on probing.
@@ -48,6 +66,7 @@ class ServerService(NamedResourceService[McpServer, ServerRead]):
         server = await self._by_name(body.name)
         created = server is None
         previous_inputs = None if server is None else server.discovery_inputs
+        previous_policy = None if server is None else server.tool_approval_policy
         if server is None:
             server = McpServer.register(body.name, body.changes())
         else:
@@ -63,6 +82,9 @@ class ServerService(NamedResourceService[McpServer, ServerRead]):
             await self._policy.ensure_identity_switch_allowed(server)
             await self._ensure_grant_allows_identity(server)
             await self._revocation.revoke(server, move, actor=actor)
+        if not created and server.tool_approval_policy != previous_policy:
+            # what the server's changed tools are served as may differ now
+            await invalidate_server_bundles(self._uow, server.id)
         read = await self._save(server, name=body.name, created=created)
         # validate + discover best-effort; never blocks the API response. An
         # unchanged re-apply to a working server stays off the upstream (ADR-0043).
@@ -110,7 +132,10 @@ class ServerService(NamedResourceService[McpServer, ServerRead]):
         server = await self._get(name)
         page_slice = await self._uow.tools.page_for_server(server.id, offset=offset, limit=limit)
         return Page.of(
-            page_slice, offset=offset, limit=limit, read=lambda tool: ToolRead.of(tool, server)
+            page_slice,
+            offset=offset,
+            limit=limit,
+            read=lambda tool: ToolRead.of(tool, server, self._serving),
         )
 
     async def refresh_tools(self, name: str, *, prune: bool = False) -> DiscoveryResult:

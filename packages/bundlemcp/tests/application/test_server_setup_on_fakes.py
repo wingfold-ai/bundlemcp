@@ -37,6 +37,7 @@ from bundlemcp.domain.servers.probe_failure import ProbeFailure
 from bundlemcp.domain.servers.probed_server_info import ProbedServerInfo
 from bundlemcp.domain.servers.probed_tool import ProbedTool
 from bundlemcp.domain.servers.server_auth_mode import ServerAuthMode
+from bundlemcp.domain.servers.tool_serving_settings import ToolServingSettings
 from bundlemcp.domain.shared.sha256_secret_hasher import Sha256SecretHasher
 from bundlemcp.domain.shared.system_clock import SystemClock
 from bundlemcp.domain.upstream_oauth.client_identification import ClientIdentification
@@ -460,7 +461,9 @@ def test_ups15_a_mistyped_entry_is_skipped_like_a_non_object():
 
 
 async def test_ups13_identity_header_defaults_by_network_and_is_kept_on_update(uow):
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     internal = await servers.upsert(ServerUpsert(name="crm", url="http://crm:8000/mcp"))
     external = await servers.upsert(ServerUpsert(name="lin", url="https://mcp.linear.app/mcp"))
     assert internal.send_identity_header is True
@@ -473,14 +476,18 @@ async def test_ups13_identity_header_defaults_by_network_and_is_kept_on_update(u
 
 
 async def test_ups10_an_update_without_protocol_mode_keeps_the_pin(uow):
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     await servers.upsert(ServerUpsert(name="old", url="http://old/mcp", protocol_mode="session"))
     kept = await servers.upsert(ServerUpsert(name="old", url="http://old/mcp", description="d"))
     assert kept.protocol_mode == "session"
 
 
 async def test_ups1_auth_mode_follows_the_stored_headers(uow):
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     keyed = await servers.upsert(
         ServerUpsert(name="k", url="http://k/mcp", static_headers={"x-api-key": "v"})
     )
@@ -504,7 +511,9 @@ async def test_ups35_a_client_credentials_server_cannot_become_per_user(uow):
             client_id="machine", client_secret="s", grant_type="client_credentials"
         ),
     )
-    servers = ServerService(uow, discovery=NoopToolDiscovery(), public_base="http://gw")
+    servers = ServerService(
+        uow, discovery=NoopToolDiscovery(), public_base="http://gw", serving=ToolServingSettings()
+    )
     with pytest.raises(PreconditionError):
         await servers.upsert(
             ServerUpsert(

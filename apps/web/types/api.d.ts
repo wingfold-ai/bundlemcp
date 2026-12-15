@@ -879,9 +879,50 @@ export interface paths {
         put?: never;
         /**
          * Acknowledge Tool
-         * @description Record the tool's current definition as reviewed; clears its changed marker.
+         * @description Approve the tool's current definition: clears its changed marker, and a tool that
+         *     was awaiting approval is served from then on.
          */
         post: operations["acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/upstreams/{name}/tools/{tool}:activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Tool
+         * @description Serve a deactivated tool again, with its curation in every bundle.
+         */
+        post: operations["activate_tool_api_v1_upstreams__name__tools__tool__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/upstreams/{name}/tools/{tool}:deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deactivate Tool
+         * @description Stop serving the tool in every bundle, keeping its curation, until it is activated.
+         */
+        post: operations["deactivate_tool_api_v1_upstreams__name__tools__tool__deactivate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1706,6 +1747,8 @@ export interface components {
             static_headers?: {
                 [key: string]: string | components["schemas"]["SecretRef"];
             };
+            /** @description What clients are served while one of this server's tools has a change no admin has approved: 'flag' serves the new definition and marks the tool, 'require_approval' serves the tool only once an admin approves it. Null inherits the gateway-wide setting tool_approval_policy. Omitted on create it is null; omitted on update, the stored value is kept. Changing it does not contact the server */
+            tool_approval_policy?: components["schemas"]["ToolApprovalPolicy"] | null;
             /**
              * Transport
              * @description Upstream transport. Only streamable-http is supported; the field exists so payloads that state it explicitly are accepted
@@ -2069,6 +2112,8 @@ export interface components {
              * @description Server that provides the tool
              */
             server_name: string;
+            /** @description Whether the owning server's tool is served at all, before this bundle's curation, and if not, why: served, server_suspended, deactivated, stale or awaiting_approval */
+            serving: components["schemas"]["ToolServing"];
             /**
              * Stale
              * @description True when the latest successful discovery of the owning server no longer listed the tool. A stale tool is not served but keeps this curation, and is served with it again if the server lists it again
@@ -3644,6 +3689,14 @@ export interface components {
              */
             static_header_names?: string[];
             /**
+             * Suspended
+             * @description True while the server is not served at all because its health is error and the setting suspend_unhealthy_servers is on; it is served again after its next successful probe
+             * @default false
+             */
+            suspended?: boolean;
+            /** @description What clients are served while one of the server's tools has an unapproved change: 'flag' (the new definition, marked) or 'require_approval' (nothing until approved); null inherits the gateway-wide setting tool_approval_policy */
+            tool_approval_policy: components["schemas"]["ToolApprovalPolicy"] | null;
+            /**
              * Updated At
              * Format: date-time
              * @description When the server was last changed
@@ -3712,6 +3765,8 @@ export interface components {
             static_headers?: {
                 [key: string]: string;
             };
+            /** @description What clients are served while one of this server's tools has a change no admin has approved: 'flag' serves the new definition and marks the tool, 'require_approval' serves the tool only once an admin approves it. Null inherits the gateway-wide setting tool_approval_policy. Omitted on create it is null; omitted on update, the stored value is kept. Changing it does not contact the server */
+            tool_approval_policy?: components["schemas"]["ToolApprovalPolicy"] | null;
             /**
              * Transport
              * @description Upstream transport. Only streamable-http is supported; the field exists so payloads that state it explicitly are accepted
@@ -3724,11 +3779,17 @@ export interface components {
             url: string;
         };
         /**
+         * ToolApprovalPolicy
+         * @description What clients are served while a tool has a change no admin has approved yet.
+         * @enum {string}
+         */
+        ToolApprovalPolicy: "flag" | "require_approval";
+        /**
          * ToolChangeKind
          * @description What kind of change discovery found in a cached tool.
          * @enum {string}
          */
-        ToolChangeKind: "text" | "schema_additive" | "schema_breaking" | "removed" | "reappeared";
+        ToolChangeKind: "text" | "schema_additive" | "schema_breaking" | "removed" | "reappeared" | "added";
         /**
          * ToolCurationRead
          * @description How one tool is curated within a bundle, as stored after an update.
@@ -3797,7 +3858,7 @@ export interface components {
             } | null;
             /**
              * Changed
-             * @description True while discovery has found a change to the tool that no admin has acknowledged. Clients are served the newest definition either way
+             * @description True while discovery has found a change to the tool that no admin has acknowledged. Under the 'flag' approval policy clients are served the newest definition; under 'require_approval' the tool is not served until it is acknowledged
              */
             changed: boolean;
             /**
@@ -3805,6 +3866,11 @@ export interface components {
              * @description When the oldest unacknowledged change was found; null when not changed
              */
             changed_since: string | null;
+            /**
+             * Deactivated At
+             * @description When an admin deactivated the tool; null while it is active. A deactivated tool is served by no endpoint until it is activated again
+             */
+            deactivated_at: string | null;
             /**
              * Description
              * @description Description the upstream server reports
@@ -3842,7 +3908,7 @@ export interface components {
             } | null;
             /**
              * Pending Changes
-             * @description Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed or reappeared
+             * @description Every kind of change found since the last acknowledgement: text (title, description or annotations), schema_additive, schema_breaking, removed, reappeared or added (first listed after the server's first discovery)
              */
             pending_changes: components["schemas"]["ToolChangeKind"][];
             /**
@@ -3856,6 +3922,8 @@ export interface components {
              * @description Name of the server that provides the tool
              */
             server_name: string;
+            /** @description Whether clients are served the tool and, if not, why: served, server_suspended (its server is in error and failing servers are suspended), deactivated, stale, or awaiting_approval (changed under the 'require_approval' policy) */
+            serving: components["schemas"]["ToolServing"];
             /**
              * Stale
              * @description True when the latest successful discovery of the server no longer listed the tool. A stale tool is not served by any endpoint but keeps its curation; it is served again if the server lists it again, and a refresh with prune deletes it
@@ -3872,6 +3940,12 @@ export interface components {
              */
             version: number;
         };
+        /**
+         * ToolServing
+         * @description Whether a cached tool is served to clients and, if not, why.
+         * @enum {string}
+         */
+        ToolServing: "served" | "server_suspended" | "deactivated" | "stale" | "awaiting_approval";
         /**
          * ToolVersionRead
          * @description One definition a tool has had, as discovery first saw it.
@@ -6080,6 +6154,70 @@ export interface operations {
         };
     };
     acknowledge_tool_api_v1_upstreams__name__tools__tool__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                tool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_tool_api_v1_upstreams__name__tools__tool__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                tool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_tool_api_v1_upstreams__name__tools__tool__deactivate_post: {
         parameters: {
             query?: never;
             header?: never;

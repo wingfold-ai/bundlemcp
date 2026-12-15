@@ -240,6 +240,7 @@ class McpGatewayAssembly(BaseModel):
             audit=self.audit,
             public_base=self.settings.public_base,
             profiles=self.profiles,
+            runtime_config=self.runtime_config,
         )
         return McpGatewayRouter(
             drain=self.drain,

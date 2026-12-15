@@ -9,16 +9,18 @@ Every `tools/call` through every endpoint produces one audit record in Postgres:
 long it took, how it ended. It is the answer to "what happened?", and the reconciliation source for an application layer
 that meters calls.
 
-The same log also holds the few management actions that need a durable trace: an export made with
-`include_secrets=true` writes a record with action `export.secrets_included`, naming the admin who made it, and an
-acknowledged [tool change](/manage/servers#changed-tools) writes `tool.acknowledged`. A
-management record has `kind: management`; it names no endpoint, bundle or tool, its status is `success`, and it never
-holds a secret value. Every tool-call record has `kind: tool_call` and no action.
+The same log also holds the few management actions that need a durable trace: an export made with `include_secrets=true`
+writes a record with action `export.secrets_included`, naming the admin who made it; an approved
+[tool change](/manage/servers#changed-tools) writes `tool.acknowledged`, and
+[deactivating or activating a tool](/manage/servers#deactivating-a-tool) writes `tool.deactivated` or `tool.activated`.
+A management record has `kind: management`; it names no endpoint or bundle (the tool records name the server and the
+tool), its status is `success`, and it never holds a secret value. Every tool-call record has `kind: tool_call` and no
+action.
 
 A third kind, `tool_change`, records a change discovery found to an upstream tool's definition. Its action is the kinds
-of change joined by `+` (`text`, `schema_additive+text`, `removed`), `server_name`, `tool_name` and `tool_version` name
-the tool and its new version, and it has no caller, since no one made the call. It never holds the definition itself;
-the [tool's history](/manage/servers#changed-tools) does.
+of change joined by `+` (`text`, `schema_additive+text`, `removed`, `added`), `server_name`, `tool_name` and
+`tool_version` name the tool and its new version, and it has no caller, since no one made the call. It never holds the
+definition itself; the [tool's history](/manage/servers#changed-tools) does.
 
 ## What is recorded
 

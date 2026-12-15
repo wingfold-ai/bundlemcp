@@ -191,14 +191,16 @@ class DiscoveryService:
             server.protocol_version = seen.protocol_version
             server.connection_state = ConnectionState.READY
             now = self._clock.now()
+            first_discovery = server.last_discovered_at is None
             server.last_discovered_at = now
+            health_before = server.health_status
             await self._health.apply_success(server)  # self-heal
             # before anything is cached for the server, so nothing is cached for a deleted one
             if not await self._observe(uow, server):
                 return self._gone(server)
 
             existing = {t.name: t for t in await uow.tools.for_server(server.id)}
-            sync = sync_tools(server.id, existing, seen.tools, now)
+            sync = sync_tools(server.id, existing, seen.tools, now, first_discovery=first_discovery)
             await self._stage_tools(uow, server, sync)
             for kind, entries in (
                 (MemberEntryKind.PROMPT, seen.prompts),
@@ -213,6 +215,7 @@ class DiscoveryService:
             if relisted is not None:
                 changed_lists.add(relisted)
             pruned = await self._prune(uow, server) if prune else 0
+            await self._health.announce_suspension(uow, server, health_before)
             if sync.changed or pruned or announce:
                 await self._announce(uow, server)  # clients re-list the bundle
             for entity_type in sorted(changed_lists):
@@ -351,6 +354,7 @@ class DiscoveryService:
     async def _record_failure(
         self, uow: UnitOfWork, server: McpServer, error: str, state: ConnectionState
     ) -> DiscoveryResult:
+        health_before = server.health_status
         count = await self._health.apply_failure(server, error)
         # every failure is observable, not only the one that flips health
         log.warning(
@@ -363,6 +367,7 @@ class DiscoveryService:
         server.connection_state = state  # recorded on every probe
         if not await self._observe(uow, server):
             return self._gone(server)
+        await self._health.announce_suspension(uow, server, health_before)
         await uow.commit()
         return DiscoveryResult(error=error, connection_state=state)
 

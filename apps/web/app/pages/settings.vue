@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import type { components } from "~~/types/api";
+
+type ToolApprovalPolicy = components["schemas"]["ToolApprovalPolicy"];
+
 const api = useApi();
 
 const errorMsg = ref("");
@@ -20,7 +24,34 @@ const { data: config, error: loadError } = await useQuery<Record<string, unknown
   async () => unwrap(await api.GET("/api/v1/config")) as Record<string, unknown>,
   { default: () => ({}) },
 );
-const keys = computed(() => Object.keys(config.value).sort());
+// the serving settings have their own controls above the table
+const SERVING_KEYS = ["tool_approval_policy", "suspend_unhealthy_servers"];
+const keys = computed(() =>
+  Object.keys(config.value)
+    .filter((key) => !SERVING_KEYS.includes(key))
+    .sort(),
+);
+const approvalPolicy = computed(
+  () => (config.value.tool_approval_policy as ToolApprovalPolicy | undefined) ?? "flag",
+);
+const suspendUnhealthy = computed(() => config.value.suspend_unhealthy_servers === true);
+
+/** Store one serving setting at once; clients are told to list again by the gateway. */
+async function saveServing(key: string, value: unknown) {
+  errorMsg.value = "";
+  const { error } = await api.PUT("/api/v1/config/{key}", {
+    params: { path: { key } },
+    body: { value },
+  });
+  if (error) {
+    errorMsg.value = apiErrorMessage(error);
+    return;
+  }
+  // every server's inherited policy and every tool's serving state may differ now
+  await invalidate(queryKeys.config);
+  await invalidate(queryKeys.upstreams);
+  await invalidate(queryKeys.bundles);
+}
 // a refetch (after saving another key, say) keeps a value the admin is editing
 const values = useEditableRows(
   computed(() => keys.value.map((key) => ({ key, value: config.value[key] }))),
@@ -63,6 +94,54 @@ async function resetKey(key: string) {
     <p v-if="errorMsg || loadError" class="text-red-600 text-sm" data-testid="error">
       {{ errorMsg || loadError?.message }}
     </p>
+
+    <section class="wf-card space-y-4 max-w-2xl" data-testid="card-serving">
+      <h2 class="text-sm font-semibold">Serving tools</h2>
+      <div>
+        <label class="wf-label" for="setting-approval-policy">Tool changes</label>
+        <select
+          id="setting-approval-policy"
+          :value="approvalPolicy"
+          class="wf-input"
+          data-testid="setting-approval-policy"
+          @change="
+            saveServing('tool_approval_policy', ($event.target as HTMLSelectElement).value)
+          "
+        >
+          <option v-for="(label, mode) in APPROVAL_POLICY_LABEL" :key="mode" :value="mode">
+            {{ label }}
+          </option>
+        </select>
+        <ul class="wf-help list-disc pl-5">
+          <li v-for="(help, mode) in APPROVAL_POLICY_HELP" :key="mode">
+            <span class="font-medium">{{ APPROVAL_POLICY_LABEL[mode] }}</span>: {{ help }}.
+          </li>
+        </ul>
+        <p class="wf-help">
+          The default for every upstream server; a server can choose its own on its page.
+        </p>
+      </div>
+      <div>
+        <label class="text-sm inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            :checked="suspendUnhealthy"
+            data-testid="setting-suspend-unhealthy"
+            @change="
+              saveServing(
+                'suspend_unhealthy_servers',
+                ($event.target as HTMLInputElement).checked,
+              )
+            "
+          />
+          Suspend failing servers
+        </label>
+        <p class="wf-help">
+          A server whose health is error is not served (its tools, prompts and resources) until a
+          probe reaches it again; the periodic refresh or a manual one brings it back.
+        </p>
+      </div>
+    </section>
 
     <div class="overflow-x-auto">
       <table class="wf-table wf-table-controls" data-testid="config-table">
