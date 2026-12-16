@@ -10,22 +10,20 @@ protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) say
 
 ### Added
 
-- Delete a user with `DELETE /api/v1/users/{id}` (full access). It revokes everything deactivation revokes, then removes
-  the user, their consents, OAuth tokens, authorization codes and upstream tokens. It answers 204, or 404 for an unknown
-  user and 409 for an admin's own user. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
-- Add a Delete action to every row of the Users page except your own. A confirmation explains that deleting does not
-  keep the person out and offers Deactivate instead. The list keeps its search, filters and page.
+- Delete a user with `DELETE /api/v1/users/{id}`, which needs full access and answers 204. It revokes what deactivation
+  revokes, then removes the user, their consents, OAuth tokens, authorization codes and upstream tokens. Audit records
+  stay and no longer name the user. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+- Deleting a user does not keep them out. If they can still sign in at the identity provider, they come back as a new
+  user with a new id, so use deactivation to keep someone out. An admin cannot delete their own user (409), and an
+  unknown user answers 404. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+- The Users page offers Delete on every row except your own. A confirmation explains the difference from deactivating
+  and offers Deactivate instead, and the list keeps its search, filters and page.
   ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
-- Record each deletion as a `user.deleted` audit record that names who deleted and the deleted user's id in the new
-  `target_user_id` field, with no email or name. `GET /api/v1/audit-records` can filter by `target_user_id`, and the CSV
-  export includes it. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
-
-### Changed
-
-- Audit records of a deleted user are kept and no longer name that user as the caller.
+- Deleting a user writes a `user.deleted` management audit record. It names who deleted and, in the new `target_user_id`
+  field, the id of the deleted user, with no email or name. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+- Audit records carry `target_user_id`, in the API, the CSV export and as a filter on `GET /api/v1/audit-records`. The
+  field is null except on records of actions on a user. A database migration adds the column.
   ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
-- Audit records returned by the API gain a `target_user_id` field, which is null except on actions that act on a user. A
-  database migration adds the column. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
 
 ## [0.4.10] - 2026-12-16
 
