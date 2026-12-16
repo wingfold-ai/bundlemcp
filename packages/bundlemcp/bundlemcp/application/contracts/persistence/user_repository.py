@@ -1,7 +1,9 @@
 from typing import Protocol, runtime_checkable
 
+from bundlemcp.application.contracts.persistence.issuer_user_count import IssuerUserCount
 from bundlemcp.application.contracts.persistence.page_slice import PageSlice
 from bundlemcp.application.contracts.persistence.repository import Repository
+from bundlemcp.application.management.user_filter import UserFilter
 from bundlemcp.domain.access.user import User
 
 
@@ -13,6 +15,10 @@ class UserRepository(Repository[User], Protocol):
         """The user the identity provider knows under this issuer and subject, or None."""
         ...
 
-    async def page(self, *, offset: int, limit: int) -> PageSlice[User]:
-        """One page in creation order, plus the total."""
+    async def page(self, filter_: UserFilter, *, offset: int, limit: int) -> PageSlice[User]:
+        """One page of the users the filter matches, in its order, plus their total."""
+        ...
+
+    async def issuer_counts(self) -> list[IssuerUserCount]:
+        """Every issuer that has users, with how many, ordered by issuer."""
         ...

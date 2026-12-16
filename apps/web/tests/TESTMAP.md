@@ -54,6 +54,7 @@ Playwright test title, the recording filename, and this table.
 | E2E-49 | Call a tool in the Inspector and read its result (docs slideshow) **(new)** | `tests/slideshows.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-9, DOC-23, DOC-27 | `E2E-49__admin-ui__call-a-tool-in-the-inspector.webm` |
 | E2E-50 | A tool whose upstream description changes is flagged changed, shown as a diff and acknowledged **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-15, UPS-44, UPS-45 | `E2E-50__admin-ui__curation-changed-tool-diff-and-acknowledge.webm` |
 | E2E-51 | A server that requires approval withholds a changed tool until it is approved, and a tool can be deactivated **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-16, UPS-46, UPS-47, UPS-48 | `E2E-51__admin-ui__curation-require-approval-and-deactivate.webm` |
+| E2E-52 | The users page searches, filters and pages through many users, and keeps its view in the URL **(new)** | `tests/users.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-17, MGMT-24, AUTH-20 | `E2E-52__admin-ui__users-search-filter-page.webm` |
 
 ## Requirements referenced
 
@@ -122,3 +123,5 @@ Playwright test title, the recording filename, and this table.
 | UPS-46 | `upstreams` | A tool approval policy SHALL decide what clients are served while a tool is marked changed (UPS-45). It has two modes: flag (the tool is served with its newe… |
 | UPS-47 | `upstreams` | A tool that discovery finds for the first time SHALL be recorded as a change of kind added (UPS-44), with an audit record like any other change, and marked c… |
 | UPS-48 | `upstreams` | An admin SHALL be able to deactivate and activate a single tool with POST /api/v1/upstreams/{name}/tools/{tool}:deactivate and :activate (access upstreams:wr… |
+| UI-17 | `admin-ui` | The Users page SHALL offer a search box and filters for login source, role, status, whether the user connected a client, and sign-up dates, plus a choice of … |
+| MGMT-24 | `management` | GET /api/v1/users SHALL accept these optional query parameters, every one given narrowing the result further: q, which matches a user whose email or display … |

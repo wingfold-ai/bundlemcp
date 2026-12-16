@@ -15,6 +15,8 @@ to reach the admin UI or to authorise a connector such as claude.ai. One human i
 | `email`, `display_name` | Claims from the identity provider at the last login. |
 | `is_admin` | Whether a verified email matched `BUNDLEMCP_ADMIN_EMAILS`, or the admin claim carried the admin value, at the most recent login. |
 | `is_active` | Whether the user may authenticate at all. |
+| `issuer`, `subject` | The identity provider the user signed in with, and their subject there. |
+| `created_at` | When the user was first provisioned. |
 
 The user's id is the `sub` that upstream servers see in `X-MCP-User`, that the metering hook receives, and that the
 introspection route reports. It is stable for the lifetime of the gateway's database. The identity provider's issuer and
@@ -23,6 +25,33 @@ the metering hook, as `oidc_iss` / `oidc_sub` by introspection, and in `X-MCP-Us
 `BUNDLEMCP_IDENTITY_SUBJECT=oidc`.
 
 `GET /api/v1/users` lists users; the UI page is **Users**.
+
+## Finding users
+
+A gateway that has been running for a while holds many users, so the **Users** page lists them 50 at a time and says
+which of how many it shows. Above the list are a search box and filters:
+
+| Control | Shows |
+|---|---|
+| Search | Users whose email or display name contains the text, ignoring case, or whose user id or identity provider subject is exactly the text. |
+| Login source | Users from one identity provider, listed with how many users each has. |
+| Role | Admins or everyone else. |
+| Status | Active or deactivated users. |
+| Connected a client | Users who hold at least one OAuth consent, or none. |
+| Signed up from, until | Users first provisioned on or between these days. |
+| Order | Oldest or newest first. |
+
+The search, filters, order and page are part of the page's address, so a reload or a link shows the same view.
+*Clear filters* returns to the whole list.
+
+The API takes the same narrowing as query parameters of `GET /api/v1/users`, beside `offset` and `limit`: `q`, `issuer`,
+`is_admin`, `is_active`, `has_consents`, `created_from` and `created_to` (ISO 8601 times, both included), and `sort`
+(`created`, the default, or `-created`). `GET /api/v1/users:issuers` lists the issuers with their counts.
+
+```bash
+curl -s "https://gw.example.com/api/v1/users?q=example.org&is_active=false&sort=-created" \
+  -H "Authorization: Bearer $SERVICE_KEY"
+```
 
 ## Admins and everyone else
 

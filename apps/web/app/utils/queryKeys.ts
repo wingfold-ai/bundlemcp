@@ -1,3 +1,5 @@
+import { stableQueryKey } from "./listQuery";
+
 /**
  * The cache keys of the management data, one place for every page and mutation.
  *
@@ -25,6 +27,10 @@ export const queryKeys = {
   profiles: "profiles",
   apiKeys: "api-keys",
   users: "users",
+  /** One page of the users list, under its search, filters and order. */
+  userList: (query: Record<string, string>) => stableQueryKey("users:list", query),
+  /** The identity providers users signed in with, with their counts. */
+  userIssuers: "users:issuers",
   /** The consents of the users whose rows are expanded, fetched together. */
   expandedConsents: (userIds: string[]) => `users:consents:${[...userIds].sort().join(",")}`,
   /** The consents of the signed-in person, shown on the catalogue. */

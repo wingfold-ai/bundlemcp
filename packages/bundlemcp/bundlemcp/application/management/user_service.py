@@ -6,7 +6,8 @@ import uuid
 
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork
 from bundlemcp.application.errors import NotFoundError
-from bundlemcp.application.schemas import ConsentRead, Page, UserRead
+from bundlemcp.application.management.user_filter import UserFilter
+from bundlemcp.application.schemas import ConsentRead, Page, UserIssuerRead, UserRead
 from bundlemcp.domain.oauth.oauth_consent import OAuthConsent
 from bundlemcp.domain.shared.clock import Clock
 
@@ -16,9 +17,14 @@ class UserService:
         self._uow = uow
         self._clock = clock
 
-    async def list(self, *, offset: int, limit: int) -> Page[UserRead]:
-        page_slice = await self._uow.users.page(offset=offset, limit=limit)
+    async def list(self, filter_: UserFilter, *, offset: int, limit: int) -> Page[UserRead]:
+        page_slice = await self._uow.users.page(filter_, offset=offset, limit=limit)
         return Page.of(page_slice, offset=offset, limit=limit, read=UserRead.from_entity)
+
+    async def issuers(self) -> list[UserIssuerRead]:
+        """Every identity provider issuer that has users, with how many, ordered by issuer."""
+        counts = await self._uow.users.issuer_counts()
+        return [UserIssuerRead(issuer=c.issuer, users=c.users) for c in counts]
 
     async def deactivate(self, user_id: uuid.UUID) -> UserRead:
         """Deactivation revokes tokens, consents, upstream connections and (implicitly) sessions.
