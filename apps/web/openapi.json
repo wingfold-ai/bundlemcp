@@ -5108,9 +5108,37 @@
         "title": "UpstreamOAuthStatusRead",
         "type": "object"
       },
+      "UserIssuerRead": {
+        "description": "An identity provider users signed in with, and how many of them.",
+        "properties": {
+          "issuer": {
+            "description": "Issuer of the identity provider",
+            "title": "Issuer",
+            "type": "string"
+          },
+          "users": {
+            "description": "Number of users provisioned from it",
+            "minimum": 1.0,
+            "title": "Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issuer",
+          "users"
+        ],
+        "title": "UserIssuerRead",
+        "type": "object"
+      },
       "UserRead": {
         "description": "A user provisioned from the identity provider at login.",
         "properties": {
+          "created_at": {
+            "description": "When the user was first provisioned",
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
           "display_name": {
             "anyOf": [
               {
@@ -5150,17 +5178,39 @@
             "description": "Whether the user held admin rights at their most recent login",
             "title": "Is Admin",
             "type": "boolean"
+          },
+          "issuer": {
+            "description": "Issuer of the identity provider the user signed in with",
+            "title": "Issuer",
+            "type": "string"
+          },
+          "subject": {
+            "description": "The user's subject identifier at that identity provider",
+            "title": "Subject",
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "issuer",
+          "subject",
           "email",
           "display_name",
           "is_admin",
-          "is_active"
+          "is_active",
+          "created_at"
         ],
         "title": "UserRead",
         "type": "object"
+      },
+      "UserSort": {
+        "description": "The order a listing of users comes in, by when each user was first provisioned.",
+        "enum": [
+          "created",
+          "-created"
+        ],
+        "title": "UserSort",
+        "type": "string"
       },
       "ValidationError": {
         "properties": {
@@ -9225,6 +9275,129 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issuer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issuer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_admin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Admin"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Active"
+            }
+          },
+          {
+            "in": "query",
+            "name": "has_consents",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has Consents"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Created From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Created To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserSort",
+              "default": "created"
+            }
           }
         ],
         "responses": {
@@ -9434,6 +9607,33 @@
           }
         },
         "summary": "Deactivate User",
+        "tags": [
+          "users"
+        ],
+        "x-bundlemcp-access": "full"
+      }
+    },
+    "/api/v1/users:issuers": {
+      "get": {
+        "description": "Every identity provider users signed in with, and how many users each.",
+        "operationId": "list_user_issuers_api_v1_users_issuers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserIssuerRead"
+                  },
+                  "title": "Response List User Issuers Api V1 Users Issuers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List User Issuers",
         "tags": [
           "users"
         ],

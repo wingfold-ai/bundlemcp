@@ -162,7 +162,8 @@ Upstream servers live under `/upstreams` (the short form of *upstream servers*),
 | `POST` | `/api-keys/{id}:deactivate` | Stop accepting a key. |
 | `POST` | `/api-keys/{id}:activate` | Accept a deactivated key again. |
 | `DELETE` | `/api-keys/{id}` | Delete. |
-| `GET` | `/users` | List provisioned users. |
+| `GET` | `/users` | List provisioned users, searched with `q` and filtered by `issuer`, `is_admin`, `is_active`, `has_consents`, `created_from`, `created_to`; `sort` is `created` or `-created`. |
+| `GET` | `/users:issuers` | The identity providers users signed in with, each with its number of users. |
 | `POST` | `/users/{id}:deactivate` | Revoke everything the user holds. |
 | `GET` | `/users/{id}/consents` | The user's OAuth consents. |
 | `DELETE` | `/users/{id}/consents/{consent_id}` | Revoke a consent and its tokens. |

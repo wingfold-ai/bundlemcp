@@ -80,7 +80,7 @@ from bundlemcp.application.schemas.servers import (
     UpstreamOAuthStatusRead,
 )
 from bundlemcp.application.schemas.tools import BundleToolUpdate, ToolRead, ToolVersionRead
-from bundlemcp.application.schemas.users import ConsentRead, MeRead, UserRead
+from bundlemcp.application.schemas.users import ConsentRead, MeRead, UserIssuerRead, UserRead
 
 __all__ = [
     "AdhocInspectorTarget",
@@ -158,5 +158,6 @@ __all__ = [
     "UpstreamOAuthClientRead",
     "UpstreamOAuthConfig",
     "UpstreamOAuthStatusRead",
+    "UserIssuerRead",
     "UserRead",
 ]

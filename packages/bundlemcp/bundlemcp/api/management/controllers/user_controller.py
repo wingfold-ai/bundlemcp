@@ -1,15 +1,20 @@
 """User admin routes: listing, deactivation cascade, consent revocation."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import status
+from fastapi import Depends, status
 
 from bundlemcp.api.http.pagination import PageProvider
 from bundlemcp.api.http.route import route
 from bundlemcp.api.http.service_providers import UserServiceProvider
 from bundlemcp.api.management.controllers.management_controller import ManagementController
-from bundlemcp.application.schemas import ConsentRead, Page, UserRead
+from bundlemcp.application.management.user_filter import UserFilter
+from bundlemcp.application.schemas import ConsentRead, Page, UserIssuerRead, UserRead
 from bundlemcp.domain.access.api_key_scope import FULL
+
+# one query parameter per filter field, parsed straight into the model
+UserFilterQuery = Annotated[UserFilter, Depends(UserFilter)]
 
 
 class UserController(ManagementController):
@@ -17,8 +22,15 @@ class UserController(ManagementController):
     tags = ("users",)
 
     @route.get("", access=FULL)
-    async def list_users(self, service: UserServiceProvider, page: PageProvider) -> Page[UserRead]:
-        return await service.list(offset=page.offset, limit=page.limit)
+    async def list_users(
+        self, service: UserServiceProvider, page: PageProvider, filter_: UserFilterQuery
+    ) -> Page[UserRead]:
+        return await service.list(filter_, offset=page.offset, limit=page.limit)
+
+    @route.get(":issuers", access=FULL)
+    async def list_user_issuers(self, service: UserServiceProvider) -> list[UserIssuerRead]:
+        """Every identity provider users signed in with, and how many users each."""
+        return await service.issuers()
 
     @route.post("/{user_id}:deactivate", access=FULL)
     async def deactivate_user(self, user_id: uuid.UUID, service: UserServiceProvider) -> UserRead:

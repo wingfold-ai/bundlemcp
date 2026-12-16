@@ -76,3 +76,147 @@ test(testTitle("E2E-23"), async ({ page, browser, steps }) => {
     await jane.close();
   }
 });
+
+// Search, filters and paging over many users. The gateway's own users are few, so the
+// users API is answered here by a fake that filters, sorts and pages as the gateway does
+// (the API tests cover the gateway itself); this test is about the page.
+const USERS_IDP = "https://auth.example.org/realms/users";
+const STAFF_IDP = "https://admin.example.org/realms/staff";
+
+interface FakeUser {
+  id: string;
+  issuer: string;
+  subject: string;
+  email: string;
+  display_name: string;
+  is_admin: boolean;
+  is_active: boolean;
+  created_at: string;
+}
+
+/** 120 users a day apart: 100 from one identity provider, 20 from another, every 7th inactive. */
+function fakeUsers(): FakeUser[] {
+  return Array.from({ length: 120 }, (_, i) => {
+    const n = String(i + 1).padStart(3, "0");
+    return {
+      id: `00000000-0000-4000-8000-000000000${n}`,
+      issuer: i < 100 ? USERS_IDP : STAFF_IDP,
+      subject: `sub-${n}`,
+      email: i === 41 ? "joel@example.com" : `user${n}@example.org`,
+      display_name: i === 41 ? "Joel" : `User ${n}`,
+      is_admin: false,
+      is_active: (i + 1) % 7 !== 0,
+      created_at: new Date(Date.UTC(2026, 0, 1 + i, 12)).toISOString(),
+    };
+  });
+}
+
+async function fakeUsersApi(page: import("@playwright/test").Page): Promise<void> {
+  const users = fakeUsers();
+  await page.route(
+    (url) => url.pathname.startsWith("/api/v1/users"),
+    async (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname;
+      if (path === "/api/v1/users:issuers") {
+        const counts = new Map<string, number>();
+        for (const u of users) counts.set(u.issuer, (counts.get(u.issuer) ?? 0) + 1);
+        const body = [...counts].sort().map(([issuer, n]) => ({ issuer, users: n }));
+        return route.fulfill({ json: body });
+      }
+      const deactivate = path.match(/^\/api\/v1\/users\/([^/]+):deactivate$/);
+      if (deactivate && route.request().method() === "POST") {
+        const user = users.find((u) => u.id === deactivate[1])!;
+        user.is_active = false;
+        return route.fulfill({ json: user });
+      }
+      if (path !== "/api/v1/users") return route.continue();
+      const p = url.searchParams;
+      const q = (p.get("q") ?? "").toLowerCase();
+      let rows = users.filter(
+        (u) =>
+          (!q || u.email.toLowerCase().includes(q) || u.display_name.toLowerCase().includes(q)) &&
+          (!p.get("issuer") || u.issuer === p.get("issuer")) &&
+          (!p.get("is_active") || String(u.is_active) === p.get("is_active")) &&
+          (!p.get("is_admin") || String(u.is_admin) === p.get("is_admin")),
+      );
+      if (p.get("sort") === "-created") rows = [...rows].reverse();
+      const offset = Number(p.get("offset") ?? 0);
+      const limit = Number(p.get("limit") ?? 50);
+      return route.fulfill({
+        json: { items: rows.slice(offset, offset + limit), total: rows.length, offset, limit },
+      });
+    },
+  );
+}
+
+test(testTitle("E2E-52"), async ({ page, steps }) => {
+  await fakeUsersApi(page);
+  const range = page.getByTestId("pager-range");
+
+  await steps.play([
+    given("a gateway with 120 users from two identity providers", { req: "UI-17" }, async () => {
+      await page.goto("/users");
+      await expect(range).toHaveText("1–50 of 120");
+      await expect(page.getByTestId("pager-prev")).toBeDisabled();
+    }),
+    when("the admin searches for joel", { req: "MGMT-24" }, async () => {
+      await page.getByTestId("users-search").fill("joel");
+      await expect(page.getByTestId("user-joel@example.com")).toBeVisible();
+      await expect(range).toHaveText("1–1 of 1");
+      await expect(page).toHaveURL(/[?&]q=joel/);
+    }),
+    when("the admin clears the filters", { req: "UI-17" }, async () => {
+      await page.getByTestId("users-clear-filters").click();
+      await expect(range).toHaveText("1–50 of 120");
+      await expect(page.getByTestId("users-search")).toHaveValue("");
+    }),
+    then("the login-source filter lists both providers with their counts", { req: "UI-17" }, async () => {
+      const source = page.getByTestId("users-filter-issuer");
+      await expect(source).toContainText("auth.example.org/realms/users (100)");
+      await expect(source).toContainText("admin.example.org/realms/staff (20)");
+      await source.selectOption(STAFF_IDP);
+      await expect(range).toHaveText("1–20 of 20");
+      await page.getByTestId("users-clear-filters").click();
+    }),
+    when("the admin lists the newest first", { req: "UI-17" }, async () => {
+      await page.getByTestId("users-sort").selectOption("-created");
+      await expect(page.getByTestId("users-table").locator("tbody tr").first()).toContainText(
+        "user120@example.org",
+      );
+    }),
+    then("the last page shows the last twenty users and no next page", { req: "UI-17" }, async () => {
+      await page.getByTestId("users-sort").selectOption("created");
+      await page.getByTestId("pager-last").click();
+      await expect(range).toHaveText("101–120 of 120");
+      await expect(page.getByTestId("pager-next")).toBeDisabled();
+    }),
+    given("the admin is on page 2 of the users from one provider, searching user", { req: "UI-17" }, async () => {
+      await page.getByTestId("users-filter-issuer").selectOption(USERS_IDP);
+      await page.getByTestId("users-search").fill("user");
+      await expect(range).toHaveText("1–50 of 99");
+      await page.getByTestId("pager-next").click();
+      await expect(range).toHaveText("51–99 of 99");
+    }),
+    then("a reload shows the same search, filter and page", { req: "UI-17" }, async () => {
+      await page.reload();
+      await expect(range).toHaveText("51–99 of 99");
+      await expect(page.getByTestId("users-search")).toHaveValue("user");
+      await expect(page.getByTestId("users-filter-issuer")).toHaveValue(USERS_IDP);
+    }),
+    when("the admin deactivates a user on page 3 of the non-admins", { req: "UI-17" }, async () => {
+      await page.getByTestId("users-clear-filters").click();
+      await page.getByTestId("users-filter-role").selectOption("user");
+      await page.getByTestId("pager-last").click();
+      await expect(range).toHaveText("101–120 of 120");
+      await page.getByTestId("deactivate-user-user101@example.org").click();
+    }),
+    then("the user shows as inactive, and the filter and page stay", { req: "AUTH-20" }, async () => {
+      await expect(page.getByTestId("reactivate-user-user101@example.org")).toBeVisible();
+      await expect(page.getByTestId("user-user101@example.org")).toContainText("inactive");
+      await expect(range).toHaveText("101–120 of 120");
+      await expect(page).toHaveURL(/role=user/);
+      await expect(page).toHaveURL(/page=3/);
+    }),
+  ]);
+});

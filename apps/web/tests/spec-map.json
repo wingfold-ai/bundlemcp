@@ -520,6 +520,18 @@
         "UPS-48"
       ],
       "new": true
+    },
+    {
+      "id": "E2E-52",
+      "testFile": "users.spec.ts",
+      "slug": "users-search-filter-page",
+      "title": "The users page searches, filters and pages through many users, and keeps its view in the URL",
+      "requirements": [
+        "UI-17",
+        "MGMT-24",
+        "AUTH-20"
+      ],
+      "new": true
     }
   ]
 }
