@@ -43,7 +43,7 @@
 
 ## 3. Gates
 
-- [ ] 3.1 Run `uv run pytest -q`, `uv run ruff check .`, `uv run rumdl check .`, `uv run lint-imports`, the four
+- [x] 3.1 Run `uv run pytest -q`, `uv run ruff check .`, `uv run rumdl check .`, `uv run lint-imports`, the four
       `tools/check_*.py` scripts, `python3 tools/check_spec_ids.py` and `openspec validate --all --strict`; in
       `apps/web`, `npm run openapi` (no diff after 1.6), `npm run typecheck`, `npm test` and `npm run test:ui`. Verify:
       all green.
