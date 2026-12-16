@@ -41,7 +41,7 @@ services:
   # Valkey (BSD-3): the RESP-compatible store; redis-py (MIT) speaks to it
   # unchanged, so the connection URL keeps the standard redis:// scheme.
   valkey:
-    image: valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
@@ -54,7 +54,7 @@ services:
   # published on (a tunnel's URL is only known at start); a real realm names
   # <public url>/login/callback exactly (docs/self-hosting/identity-provider).
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
     restart: unless-stopped
     command: ["start-dev", "--import-realm", "--http-port=8080"]
     environment:
@@ -222,7 +222,7 @@ services:
   # Cloudflare quick tunnel: no account, a random *.trycloudflare.com URL that
   # changes whenever this container restarts.
   tunnel:
-    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     profiles: [tunnel]
     restart: unless-stopped
     command: ["tunnel", "--no-autoupdate", "--url", "http://proxy:80"]
