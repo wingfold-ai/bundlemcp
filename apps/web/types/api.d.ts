@@ -1075,6 +1075,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete User
+         * @description Forget a user: end their sessions, revoke their OAuth tokens, consents and upstream
+         *     connections, then remove the user and everything only they own. Audit records stay
+         *     and no longer name them; the deletion is recorded as `user.deleted` with the deleted id.
+         *
+         *     Deleting does **not** keep a person out. If they can still sign in at the identity
+         *     provider, their next sign-in creates a new user with a new id and none of the deleted
+         *     user's consents or connections. To keep someone out, use `:deactivate` instead.
+         *     An admin cannot delete the user of their own session (409).
+         */
+        delete: operations["delete_user_api_v1_users__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/consents": {
         parameters: {
             query?: never;
@@ -1427,6 +1454,11 @@ export interface components {
             session_id: string | null;
             /** @description Outcome: success, error, denied, or input_required when the call paused for the client's input and continues on its retry */
             status: components["schemas"]["AuditStatus"];
+            /**
+             * Target User Id
+             * @description The user a management action acted on, such as the user a deletion removed. It stays after that user is gone, and is the only place a deleted user's id remains. Null on every other record
+             */
+            target_user_id: string | null;
             /**
              * Tool Name
              * @description Upstream tool name, without the bundle prefix
@@ -4432,6 +4464,7 @@ export interface operations {
                 tool_name?: string | null;
                 user_id?: string | null;
                 api_key_id?: string | null;
+                target_user_id?: string | null;
                 status?: components["schemas"]["AuditStatus"] | null;
                 idempotency_key?: string | null;
             };
@@ -4473,6 +4506,7 @@ export interface operations {
                 tool_name?: string | null;
                 user_id?: string | null;
                 api_key_id?: string | null;
+                target_user_id?: string | null;
                 status?: components["schemas"]["AuditStatus"] | null;
                 idempotency_key?: string | null;
             };
@@ -6595,6 +6629,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Page_UserRead_"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_user_api_v1_users__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

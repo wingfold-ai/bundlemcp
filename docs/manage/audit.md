@@ -12,10 +12,11 @@ that meters calls.
 The same log also holds the few management actions that need a durable trace: an export made with `include_secrets=true`
 writes a record with action `export.secrets_included`, naming the admin who made it; an approved
 [tool change](/manage/servers#changed-tools) writes `tool.acknowledged`, and
-[deactivating or activating a tool](/manage/servers#deactivating-a-tool) writes `tool.deactivated` or `tool.activated`.
-A management record has `kind: management`; it names no endpoint or bundle (the tool records name the server and the
-tool), its status is `success`, and it never holds a secret value. Every tool-call record has `kind: tool_call` and no
-action.
+[deactivating or activating a tool](/manage/servers#deactivating-a-tool) writes `tool.deactivated` or `tool.activated`,
+and [deleting a user](/manage/users#deactivate-or-delete) writes `user.deleted`. A management record has
+`kind: management`; it names no endpoint or bundle (the tool records name the server and the tool, and `user.deleted`
+names the deleted user's id as `target_user_id`), its status is `success`, and it never holds a secret value. Every
+tool-call record has `kind: tool_call` and no action.
 
 A third kind, `tool_change`, records a change discovery found to an upstream tool's definition. Its action is the kinds
 of change joined by `+` (`text`, `schema_additive+text`, `removed`, `added`), `server_name`, `tool_name` and
@@ -32,7 +33,8 @@ definition itself; the [tool's history](/manage/servers#changed-tools) does.
 | `endpoint_id` | The endpoint's id, which survives a rename. |
 | `endpoint_name`, `bundle_name`, `server_name` | Where the call arrived and where it was routed, as named at the time; empty on a management record. |
 | `tool_name`, `presented_tool_name` | The upstream tool and the name the client used, including any override. |
-| `user_id`, `api_key_id`, `auth_method` | The caller and how they authenticated. |
+| `user_id`, `api_key_id`, `auth_method` | The caller and how they authenticated. A deleted user's records keep the call and lose the user. |
+| `target_user_id` | The user a management action acted on: the deleted user's id on `user.deleted`, the only place it remains; `null` otherwise. |
 | `session_id` | The MCP session for handshake-era clients. |
 | `idempotency_key` | The metering idempotency key of the invocation, the one the metering hook received, the same on every leg of a paused and resumed call. `null` for a call denied before metering, such as an unknown tool or a caller not entitled to the endpoint. |
 | `status` | `success`, `error`, `denied`, or `input_required` when a call paused for the client's input and continues on its retry. |
@@ -76,6 +78,7 @@ curl -s "https://gw.example.com/api/v1/audit-records?endpoint_name=assistant&sta
 | `kind` | `tool_call`, `management` or `tool_change`; all when omitted. |
 | `endpoint_name`, `bundle_name`, `server_name`, `tool_name` | Exact match on the denormalised names. |
 | `user_id`, `api_key_id` | Caller filters. |
+| `target_user_id` | Management actions on that user, such as its deletion. |
 | `status` | One of the four statuses. |
 | `idempotency_key` | The legs of one metered invocation. |
 | `offset`, `limit` | Pagination, default 50, maximum 500. |

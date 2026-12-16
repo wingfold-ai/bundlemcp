@@ -19,6 +19,14 @@ class UserRepository(Repository[User], Protocol):
         """One page of the users the filter matches, in its order, plus their total."""
         ...
 
+    async def delete(self, entity: User) -> None:
+        """Remove the user and everything only they own.
+
+        Their consents, OAuth tokens, authorization codes and upstream OAuth tokens go with
+        them; audit records stay and no longer name them as the caller.
+        """
+        ...
+
     async def issuer_counts(self) -> list[IssuerUserCount]:
         """Every issuer that has users, with how many, ordered by issuer."""
         ...

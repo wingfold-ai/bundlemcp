@@ -1,5 +1,5 @@
 import { test, expect, given, when, then } from "./gherkin";
-import { STORAGE } from "./flows";
+import { GATEWAY_URL, STORAGE } from "./flows";
 import { testTitle } from "./spec-map";
 
 test.use({ storageState: STORAGE });
@@ -219,4 +219,73 @@ test(testTitle("E2E-52"), async ({ page, steps }) => {
       await expect(page).toHaveURL(/page=3/);
     }),
   ]);
+});
+
+// Deleting forgets a user but does not keep them out: jane, deleted, signs in again and
+// is a new user. The search in the URL stays through the deletion.
+test(testTitle("E2E-53"), async ({ page, browser, steps }) => {
+  const jane = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const janePage = await jane.newPage();
+  const signInAsJane = async () => {
+    await janePage.context().clearCookies();
+    await janePage.goto("/upstreams");
+    await janePage.waitForURL(/(localhost|keycloak):8080/, { timeout: 30_000 });
+    await janePage.locator("#username").fill("jane");
+    await janePage.locator("#password").fill("jane");
+    await janePage.locator("#kc-login").click();
+    await janePage.waitForURL(/\/catalogue/, { timeout: 30_000 });
+  };
+  const janeRow = () => page.getByTestId("user-jane@example.com");
+  let deletedId = "";
+  try {
+    await steps.play([
+      given("jane has signed in, and the admin searches for her", { req: "UI-18" }, async () => {
+        await signInAsJane();
+        await page.goto("/users?q=jane");
+        await expect(janeRow()).toBeVisible();
+        deletedId = (await janeRow().getAttribute("data-user-id")) ?? "";
+      }),
+      when("the admin opens Delete on her row", { req: "UI-18" }, async () => {
+        await page.getByTestId("delete-user-jane@example.com").click();
+      }),
+      then("the confirmation names her, says she can come back, and offers Deactivate", { req: "UI-18" }, async () => {
+        const dialog = page.getByTestId("delete-user-dialog");
+        await expect(dialog).toContainText("jane@example.com");
+        await expect(dialog).toContainText("come back as a new user");
+        await expect(page.getByTestId("deactivate-instead")).toBeVisible();
+      }),
+      when("the admin cancels", { req: "UI-18" }, async () => {
+        await page.getByTestId("cancel-delete-user").click();
+      }),
+      then("she is still listed", { req: "UI-18" }, async () => {
+        await expect(page.getByTestId("delete-user-dialog")).toHaveCount(0);
+        await expect(janeRow()).toBeVisible();
+      }),
+      when("the admin deletes her", { req: "AUTH-41" }, async () => {
+        await page.getByTestId("delete-user-jane@example.com").click();
+        await page.getByTestId("confirm-delete-user").click();
+      }),
+      then("she is gone and the search stays in the URL", { req: "UI-18" }, async () => {
+        await expect(janeRow()).toHaveCount(0);
+        expect(new URL(page.url()).searchParams.get("q")).toBe("jane");
+      }),
+      when("she signs in at the identity provider again", { req: "AUTH-41" }, async () => {
+        await signInAsJane();
+      }),
+      then("she is listed again as a new user", { req: "AUTH-41" }, async () => {
+        await page.reload();
+        await expect(janeRow()).toBeVisible();
+        expect(await janeRow().getAttribute("data-user-id")).not.toBe(deletedId);
+      }),
+      then("the admin's own row offers no Delete", { req: "UI-18" }, async () => {
+        const me = await (await page.request.get(`${GATEWAY_URL}/api/v1/me`)).json();
+        await page.goto("/users");
+        const own = page.locator(`[data-user-id="${me.user_id}"]`);
+        await expect(own).toBeVisible();
+        await expect(own.locator('[data-testid^="delete-user-"]')).toHaveCount(0);
+      }),
+    ]);
+  } finally {
+    await jane.close();
+  }
 });

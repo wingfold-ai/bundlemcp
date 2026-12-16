@@ -532,6 +532,17 @@
         "AUTH-20"
       ],
       "new": true
+    },
+    {
+      "id": "E2E-53",
+      "testFile": "users.spec.ts",
+      "slug": "users-delete",
+      "title": "Deleting a user asks first, explains it does not keep them out, and a deleted user who signs in again is a new user",
+      "requirements": [
+        "UI-18",
+        "AUTH-41"
+      ],
+      "new": true
     }
   ]
 }

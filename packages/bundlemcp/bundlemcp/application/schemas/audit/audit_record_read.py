@@ -48,6 +48,11 @@ class AuditRecordRead(EntityRead):
     )
     user_id: uuid.UUID | None = Field(description="Authenticated user, when OAuth was used")
     api_key_id: uuid.UUID | None = Field(description="API key used, when one was")
+    target_user_id: uuid.UUID | None = Field(
+        description="The user a management action acted on, such as the user a deletion "
+        "removed. It stays after that user is gone, and is the only place a deleted user's id "
+        "remains. Null on every other record"
+    )
     auth_method: EndpointAuthMode | None = Field(
         description="How the caller authenticated: oauth, api_key or none"
     )

@@ -15,6 +15,7 @@ type ConsentRead = components["schemas"]["ConsentRead"];
 type UserPage = { items: UserRead[]; total: number };
 
 const api = useApi();
+const { me } = useMe();
 
 // search, filters, order and page live in the URL, so a reload or a link shows the same view
 const { state, update } = useListQuery({ read: readUserListState, write: userListUrlQuery });
@@ -178,7 +179,7 @@ async function revokeConsent(userId: string, consentId: string) {
         </thead>
         <tbody>
           <template v-for="u in users" :key="u.id">
-            <tr :data-testid="`user-${u.email}`">
+            <tr :data-testid="`user-${u.email}`" :data-user-id="u.id">
               <td>{{ u.email }}</td>
               <td>{{ u.display_name }}</td>
               <td :title="`${u.issuer} · ${u.subject}`" data-testid="user-issuer">
@@ -223,6 +224,8 @@ async function revokeConsent(userId: string, consentId: string) {
                 >
                   Reactivate
                 </UButton>
+                <!-- an admin cannot delete the user of their own session -->
+                <UserDeleteDialog v-if="u.id !== me?.user_id" :user="u" />
               </td>
             </tr>
             <tr v-if="expanded.has(u.id)">

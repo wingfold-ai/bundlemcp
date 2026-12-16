@@ -1,15 +1,19 @@
-"""User admin business logic: listing, deactivation cascade, consent management."""
+"""User admin business logic: listing, deactivation cascade, deletion, consent management."""
 
 from __future__ import annotations
 
 import uuid
 
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork
-from bundlemcp.application.errors import NotFoundError
+from bundlemcp.application.errors import ConflictError, NotFoundError
 from bundlemcp.application.management.user_filter import UserFilter
 from bundlemcp.application.schemas import ConsentRead, Page, UserIssuerRead, UserRead
+from bundlemcp.domain.access.principal import Principal
+from bundlemcp.domain.audit.audit_record import AuditRecord
 from bundlemcp.domain.oauth.oauth_consent import OAuthConsent
 from bundlemcp.domain.shared.clock import Clock
+
+USER_DELETED = "user.deleted"
 
 
 class UserService:
@@ -45,6 +49,33 @@ class UserService:
         await self._uow.commit()
         await self._uow.refresh(user)
         return UserRead.from_entity(user)
+
+    async def delete(self, user_id: uuid.UUID, *, actor: Principal) -> None:
+        """Forget a user: revoke what deactivation revokes, then remove the user and all they own.
+
+        Deleting does not keep the person out: their next sign-in at the identity provider
+        provisions a new user. An admin cannot delete the user of their own session. The
+        deletion is audited with the actor and the deleted id, and nothing else about the user.
+        """
+        user = await self._uow.users.get(user_id)
+        if user is None:
+            raise NotFoundError("user not found")
+        if actor.user_id is not None and uuid.UUID(actor.user_id) == user_id:
+            raise ConflictError("an admin cannot delete their own user")
+        await self._uow.oauth_tokens.revoke_for_user(user_id)
+        await self._uow.consents.revoke_for_user(user_id, at=self._clock.now())
+        await self._uow.upstream_tokens.delete_for_user(user_id)
+        self._uow.audit_records.add(
+            AuditRecord.management_event(
+                USER_DELETED,
+                user_id=uuid.UUID(actor.user_id) if actor.user_id else None,
+                api_key_id=uuid.UUID(actor.api_key_id) if actor.api_key_id else None,
+                auth_method=None,
+                target_user_id=user_id,
+            )
+        )
+        await self._uow.users.delete(user)
+        await self._uow.commit()
 
     async def activate(self, user_id: uuid.UUID) -> UserRead:
         """Let a deactivated user sign in again.

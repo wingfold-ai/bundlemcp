@@ -164,7 +164,8 @@ Upstream servers live under `/upstreams` (the short form of *upstream servers*),
 | `DELETE` | `/api-keys/{id}` | Delete. |
 | `GET` | `/users` | List provisioned users, searched with `q` and filtered by `issuer`, `is_admin`, `is_active`, `has_consents`, `created_from`, `created_to`; `sort` is `created` or `-created`. |
 | `GET` | `/users:issuers` | The identity providers users signed in with, each with its number of users. |
-| `POST` | `/users/{id}:deactivate` | Revoke everything the user holds. |
+| `POST` | `/users/{id}:deactivate` | Revoke everything the user holds, and keep them out until reactivated. |
+| `DELETE` | `/users/{id}` | Revoke everything the user holds and forget them; a later sign-in creates a new user. See [Deactivate or delete](/manage/users#deactivate-or-delete). |
 | `GET` | `/users/{id}/consents` | The user's OAuth consents. |
 | `DELETE` | `/users/{id}/consents/{consent_id}` | Revoke a consent and its tokens. |
 | `GET` | `/me` | Who is calling. Answers for any signed-in user, admin or not. |

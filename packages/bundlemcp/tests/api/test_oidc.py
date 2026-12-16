@@ -469,3 +469,53 @@ async def test_auth15_callback_expires_binding_cookie(env):
     assert refused.status_code == 400
     [expired] = _binding_set_cookies(refused)
     assert "max-age=0" in expired.lower()
+
+
+async def _user_id(app, sub: str):
+    async with app.state.container.session_factory() as db:
+        row = (
+            await db.execute(select(UserRow).where(UserRow.oidc_sub == sub))
+        ).scalar_one_or_none()
+        return row.id if row else None
+
+
+async def test_auth41_auth20_deleted_user_returns_as_new_deactivated_user_stays_out(env):
+    """AUTH-41/AUTH-20: after both sign in again, the deleted user is let in under a new id and
+    the deactivated one is refused."""
+    http, app, provider = env
+    admin = OidcClaims(issuer="http://idp", sub="a", email="admin@example.com", email_verified=True)
+    gone = OidcClaims(issuer="http://idp", sub="gone", email="gone@example.com")
+    kept_out = OidcClaims(issuer="http://idp", sub="out", email="out@example.com")
+    await _login(http, provider, gone)
+    await _login(http, provider, kept_out)
+    await _login(http, provider, admin)
+    gone_id = await _user_id(app, "gone")
+    origin = {"Origin": PUBLIC_URL}
+    assert (await http.delete(f"/api/v1/users/{gone_id}", headers=origin)).status_code == 204
+    out_id = await _user_id(app, "out")
+    assert (
+        await http.post(f"/api/v1/users/{out_id}:deactivate", headers=origin)
+    ).status_code == 200
+    assert await _user_id(app, "gone") is None
+
+    http.cookies.clear()
+    returned = await _callback(http, provider, gone)
+    assert returned.status_code == 302, returned.text
+    new_id = await _user_id(app, "gone")
+    assert new_id is not None and new_id != gone_id
+
+    http.cookies.clear()
+    refused = await _callback(http, provider, kept_out)
+    assert refused.status_code == 403
+
+
+async def test_auth41_an_admin_cannot_delete_their_own_user(env):
+    """AUTH-41: deleting the session's own user answers 409, and the session keeps working."""
+    http, app, provider = env
+    admin = OidcClaims(issuer="http://idp", sub="a", email="admin@example.com", email_verified=True)
+    await _login(http, provider, admin)
+    own = await _user_id(app, "a")
+    resp = await http.delete(f"/api/v1/users/{own}", headers={"Origin": PUBLIC_URL})
+    assert resp.status_code == 409
+    assert "own user" in resp.json()["detail"]
+    assert (await http.get("/api/v1/upstreams")).status_code == 200

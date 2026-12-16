@@ -27,6 +27,9 @@ class AuditFilter(BaseModel):
     )
     user_id: uuid.UUID | None = Field(default=None, description="Only calls by this user")
     api_key_id: uuid.UUID | None = Field(default=None, description="Only calls with this key")
+    target_user_id: uuid.UUID | None = Field(
+        default=None, description="Only management actions on this user, such as its deletion"
+    )
     status: AuditStatus | None = Field(default=None, description="Only calls with this outcome")
     idempotency_key: str | None = Field(
         default=None,
@@ -52,6 +55,7 @@ class AuditFilter(BaseModel):
             )
             and (self.user_id is None or record.user_id == self.user_id)
             and (self.api_key_id is None or record.api_key_id == self.api_key_id)
+            and (self.target_user_id is None or record.target_user_id == self.target_user_id)
             and (self.status is None or record.status == self.status)
             and (self.idempotency_key is None or record.idempotency_key == self.idempotency_key)
         )

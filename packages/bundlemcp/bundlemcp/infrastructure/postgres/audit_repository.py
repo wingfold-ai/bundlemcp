@@ -19,6 +19,7 @@ _EQUALS: dict[str, InstrumentedAttribute[Any]] = {
     "server_name": AuditRecordRow.server_name,  # type: ignore[dict-item]
     "user_id": AuditRecordRow.user_id,  # type: ignore[dict-item]
     "api_key_id": AuditRecordRow.api_key_id,  # type: ignore[dict-item]
+    "target_user_id": AuditRecordRow.target_user_id,  # type: ignore[dict-item]
     "status": AuditRecordRow.status,  # type: ignore[dict-item]
     "idempotency_key": AuditRecordRow.idempotency_key,  # type: ignore[dict-item]
 }

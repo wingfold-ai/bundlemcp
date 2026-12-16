@@ -29,6 +29,11 @@ class SqlAlchemyUserRepository(SqlAlchemyRepository[User, UserRow]):
             *self._criteria(filter_), offset=offset, limit=limit, order_by=order_by
         )
 
+    async def delete(self, entity: User) -> None:
+        # the foreign keys remove consents, tokens, codes and upstream tokens, and clear the
+        # user from audit records
+        await super().delete(entity)
+
     async def issuer_counts(self) -> list[IssuerUserCount]:
         statement = (
             select(UserRow.oidc_issuer, func.count())

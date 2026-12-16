@@ -431,6 +431,19 @@
             "$ref": "#/components/schemas/AuditStatus",
             "description": "Outcome: success, error, denied, or input_required when the call paused for the client's input and continues on its retry"
           },
+          "target_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The user a management action acted on, such as the user a deletion removed. It stays after that user is gone, and is the only place a deleted user's id remains. Null on every other record",
+            "title": "Target User Id"
+          },
           "tool_name": {
             "anyOf": [
               {
@@ -483,6 +496,7 @@
           "presented_tool_name",
           "user_id",
           "api_key_id",
+          "target_user_id",
           "auth_method",
           "session_id",
           "idempotency_key",
@@ -5659,6 +5673,23 @@
           },
           {
             "in": "query",
+            "name": "target_user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target User Id"
+            }
+          },
+          {
+            "in": "query",
             "name": "status",
             "required": false,
             "schema": {
@@ -5870,6 +5901,23 @@
                 }
               ],
               "title": "Api Key Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target User Id"
             }
           },
           {
@@ -9423,6 +9471,44 @@
           }
         },
         "summary": "List Users",
+        "tags": [
+          "users"
+        ],
+        "x-bundlemcp-access": "full"
+      }
+    },
+    "/api/v1/users/{user_id}": {
+      "delete": {
+        "description": "Forget a user: end their sessions, revoke their OAuth tokens, consents and upstream\nconnections, then remove the user and everything only they own. Audit records stay\nand no longer name them; the deletion is recorded as `user.deleted` with the deleted id.\n\nDeleting does **not** keep a person out. If they can still sign in at the identity\nprovider, their next sign-in creates a new user with a new id and none of the deleted\nuser's consents or connections. To keep someone out, use `:deactivate` instead.\nAn admin cannot delete the user of their own session (409).",
+        "operationId": "delete_user_api_v1_users__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete User",
         "tags": [
           "users"
         ],

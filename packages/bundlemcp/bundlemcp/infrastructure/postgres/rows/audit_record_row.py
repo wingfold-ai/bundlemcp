@@ -19,6 +19,7 @@ class AuditRecordRow(SQLModel, table=True):
         Index("ix_audit_created_endpoint", "created_at", "endpoint_name"),
         Index("ix_audit_status", "status"),
         Index("ix_audit_idempotency_key", "idempotency_key"),
+        Index("ix_audit_target_user_id", "target_user_id"),
     )
 
     id: uuid.UUID = Field(
@@ -76,6 +77,12 @@ class AuditRecordRow(SQLModel, table=True):
         default=None,
         sa_column=Column(ForeignKey("api_keys.id", ondelete="SET NULL"), nullable=True),
         description="API key used, when one was",
+    )
+    target_user_id: uuid.UUID | None = Field(
+        default=None,
+        # no foreign key: the column names a user that may since have been deleted
+        description="User a management action acted on, such as the user a deletion removed; kept "
+        "after that user is gone. Null on every other record",
     )
     auth_method: EndpointAuthMode | None = Field(
         default=None,
