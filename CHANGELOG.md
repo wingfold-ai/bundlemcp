@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.9] - 2026-12-16
+
+### Security
+
+- Update `semver` to 7.8.6 in the admin app, closing the moderate advisory GHSA-rfgr-cjwv-66j6 that affected earlier 7.x
+  versions pulled in through nuxt. ([#293](https://github.com/wingfold-ai/bundlemcp/pull/293))
+
 ## [0.4.8] - 2026-12-15
 
 ### Added
