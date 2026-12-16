@@ -1,6 +1,6 @@
 ---
 description: "How users appear in bundlemcp when they first sign in through your identity provider, who is an admin,
-  and how to deactivate users or revoke consents."
+  and how to deactivate or delete users or revoke consents."
 ---
 
 # Users and consents
@@ -93,6 +93,32 @@ and connects their upstream accounts again.
 
 When someone leaves, deactivating them here is enough to keep them out of this gateway. Disable them at the identity
 provider as well, so they lose access to everything else that trusts it.
+
+## Deactivate or delete {#deactivate-or-delete}
+
+Users are created when they first sign in, so the gateway cannot refuse someone it has forgotten. That is why there
+are two actions, and they do opposite things:
+
+| | Deactivate | Delete |
+|---|---|---|
+| Sessions, OAuth tokens, consents, upstream connections | Revoked | Revoked |
+| The user record | Stays, marked deactivated | Removed |
+| Their audit history | Stays, naming them | Stays, naming no one |
+| Their next sign-in at the identity provider | Refused, until an admin reactivates them | Creates a new user with a new id |
+| Use it to | Keep someone out | Make the gateway forget someone, such as throwaway test accounts |
+
+```bash
+curl -s -X DELETE https://gw.example.com/api/v1/users/$USER_ID \
+  -H "Authorization: Bearer $SERVICE_KEY"
+```
+
+It answers `204`, and needs full access: a service key without scopes, or an admin. On the **Users** page, **Delete**
+asks first and offers **Deactivate instead**. An admin cannot delete the user of their own session (`409`).
+
+The deletion writes the audit record `user.deleted`, naming who deleted and, as `target_user_id`, the id of the user
+removed; nothing else about them is kept. A person who comes back gets a new id, so an upstream server that keys its own
+data by [`X-MCP-User`](/integrate/upstream-identity) sees a new user, unless `BUNDLEMCP_IDENTITY_SUBJECT` is `oidc`:
+the identity provider's subject stays the same.
 
 ## Consents
 

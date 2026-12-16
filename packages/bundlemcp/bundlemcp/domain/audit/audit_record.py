@@ -72,6 +72,11 @@ class AuditRecord(BaseModel):
         default=None,
         description="How the caller authenticated: oauth, api_key or none",
     )
+    target_user_id: uuid.UUID | None = Field(
+        default=None,
+        description="User a management action acted on, such as the user a deletion removed; kept "
+        "after that user is gone. Null on every other record",
+    )
     session_id: str | None = Field(default=None, description="MCP session the call belonged to")
     idempotency_key: str | None = Field(
         default=None,
@@ -99,10 +104,12 @@ class AuditRecord(BaseModel):
         user_id: uuid.UUID | None,
         api_key_id: uuid.UUID | None,
         auth_method: EndpointAuthMode | None,
+        target_user_id: uuid.UUID | None = None,
     ) -> AuditRecord:
         """A successful management action by the given user or key; it names no endpoint or tool.
 
-        Only the action's name is kept, never a value the action handled.
+        Only the action's name is kept, never a value the action handled, and the id of the
+        user it acted on when it acted on one.
         """
         return cls(
             kind=AuditKind.MANAGEMENT,
@@ -112,6 +119,7 @@ class AuditRecord(BaseModel):
             user_id=user_id,
             api_key_id=api_key_id,
             auth_method=auth_method,
+            target_user_id=target_user_id,
             status=AuditStatus.SUCCESS,
         )
 

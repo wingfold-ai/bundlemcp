@@ -86,11 +86,17 @@ class InMemoryUnitOfWork:
         self.oauth_tokens = InMemoryOAuthTokenRepository()
         self.authorization_codes = InMemoryAuthorizationCodeRepository()
         self.consents = InMemoryConsentRepository()
-        self.users = InMemoryUserRepository(self.consents)
         self.upstream_clients = InMemoryUpstreamClientRepository()
         self.upstream_tokens = InMemoryUpstreamTokenRepository()
         self.config_entries = InMemoryConfigEntryRepository()
         self.audit_records = InMemoryAuditRepository()
+        self.users = InMemoryUserRepository(
+            self.consents,
+            oauth_tokens=self.oauth_tokens,
+            authorization_codes=self.authorization_codes,
+            upstream_tokens=self.upstream_tokens,
+            audit_records=self.audit_records,
+        )
         self.committed = 0
         self.published: list[InvalidationEvent] = []
         self._pending: list[InvalidationEvent] = []

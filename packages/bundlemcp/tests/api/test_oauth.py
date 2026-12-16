@@ -1499,3 +1499,16 @@ async def test_auth2_metadata_at_bounds_accepted(oauth_env):
         json={"redirect_uris": uris, "client_name": "n" * 200, "scope": "s" * 1000},
     )
     assert resp.status_code == 201, resp.text
+
+
+async def test_auth41_a_deleted_users_token_stops_authenticating(oauth_env):
+    """AUTH-41: once the user is deleted, their access token no longer opens the endpoint."""
+    http, _app, user = oauth_env
+    token, _client = await _access_token(http)
+    assert await _works_at(http, token, "ep1")
+    http.cookies.clear()  # the fixture's session is the user's own, not an admin's
+    deleted = await http.delete(
+        f"/api/v1/users/{user.id}", headers={"Authorization": f"Bearer {SERVICE_KEY}"}
+    )
+    assert deleted.status_code == 204
+    assert not await _works_at(http, token, "ep1")

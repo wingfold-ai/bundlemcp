@@ -55,6 +55,7 @@ Playwright test title, the recording filename, and this table.
 | E2E-50 | A tool whose upstream description changes is flagged changed, shown as a diff and acknowledged **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-15, UPS-44, UPS-45 | `E2E-50__admin-ui__curation-changed-tool-diff-and-acknowledge.webm` |
 | E2E-51 | A server that requires approval withholds a changed tool until it is approved, and a tool can be deactivated **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-16, UPS-46, UPS-47, UPS-48 | `E2E-51__admin-ui__curation-require-approval-and-deactivate.webm` |
 | E2E-52 | The users page searches, filters and pages through many users, and keeps its view in the URL **(new)** | `tests/users.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-17, MGMT-24, AUTH-20 | `E2E-52__admin-ui__users-search-filter-page.webm` |
+| E2E-53 | Deleting a user asks first, explains it does not keep them out, and a deleted user who signs in again is a new user **(new)** | `tests/users.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-18, AUTH-41 | `E2E-53__admin-ui__users-delete.webm` |
 
 ## Requirements referenced
 
@@ -125,3 +126,5 @@ Playwright test title, the recording filename, and this table.
 | UPS-48 | `upstreams` | An admin SHALL be able to deactivate and activate a single tool with POST /api/v1/upstreams/{name}/tools/{tool}:deactivate and :activate (access upstreams:wr… |
 | UI-17 | `admin-ui` | The Users page SHALL offer a search box and filters for login source, role, status, whether the user connected a client, and sign-up dates, plus a choice of … |
 | MGMT-24 | `management` | GET /api/v1/users SHALL accept these optional query parameters, every one given narrowing the result further: q, which matches a user whose email or display … |
+| UI-18 | `admin-ui` | Each row of the Users page SHALL offer Delete (AUTH-41) beside Deactivate or Reactivate, except on the signed-in admin's own row. Delete SHALL ask for confir… |
+| AUTH-41 | `auth` | An admin or a full-access service key SHALL be able to delete a user. Deleting SHALL first revoke everything deactivation revokes (AUTH-20): browser sessions… |

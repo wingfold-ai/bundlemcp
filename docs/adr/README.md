@@ -86,3 +86,4 @@ Indexed from [arc42 §9](../arc42/09-architecture-decisions.md); process rules i
 | [0069](0069-docs-slideshows-from-end-to-end-tests.md) | Docs slideshows are recorded by end-to-end tests, in light and dark | accepted |
 | [0070](0070-tool-definition-history.md) | Every tool definition is kept, classified, and marked until an admin acknowledges it | accepted |
 | [0071](0071-tool-approval-and-deactivation.md) | Tool approval is a serving-time policy; deactivation and suspension sit beside it | accepted |
+| [0072](0072-deleting-a-user-forgets-it-deactivating-keeps-it-out.md) | Deleting a user forgets it; deactivating keeps it out | accepted |

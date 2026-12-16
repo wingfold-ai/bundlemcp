@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, status
 
+from bundlemcp.api.http.management_auth import PrincipalProvider
 from bundlemcp.api.http.pagination import PageProvider
 from bundlemcp.api.http.route import route
 from bundlemcp.api.http.service_providers import UserServiceProvider
@@ -40,6 +41,21 @@ class UserController(ManagementController):
     async def activate_user(self, user_id: uuid.UUID, service: UserServiceProvider) -> UserRead:
         """Let a deactivated user sign in again; nothing revoked at deactivation comes back."""
         return await service.activate(user_id)
+
+    @route.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT, access=FULL)
+    async def delete_user(
+        self, user_id: uuid.UUID, service: UserServiceProvider, principal: PrincipalProvider
+    ) -> None:
+        """Forget a user: end their sessions, revoke their OAuth tokens, consents and upstream
+        connections, then remove the user and everything only they own. Audit records stay
+        and no longer name them; the deletion is recorded as `user.deleted` with the deleted id.
+
+        Deleting does **not** keep a person out. If they can still sign in at the identity
+        provider, their next sign-in creates a new user with a new id and none of the deleted
+        user's consents or connections. To keep someone out, use `:deactivate` instead.
+        An admin cannot delete the user of their own session (409).
+        """
+        await service.delete(user_id, actor=principal)
 
     @route.get("/{user_id}/consents", access=FULL)
     async def list_consents(

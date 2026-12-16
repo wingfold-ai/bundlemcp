@@ -6,6 +6,20 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.11] - 2026-12-16
+
+### Added
+
+- Delete a user with `DELETE /api/v1/users/{id}`, which needs full access and answers 204. It revokes everything
+  deactivation revokes, then removes the user, their consents, OAuth tokens, authorization codes and upstream tokens.
+  Audit records stay but no longer name the user. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+- A Delete action on every row of the Users page except your own. Its confirmation explains that a deleted person who
+  can still sign in comes back as a new user, offers Deactivate instead, and the list keeps its search, filters and
+  page. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+- Deleting a user writes a `user.deleted` management audit record naming who deleted and, in the new `target_user_id`
+  field, the deleted user's id (no email or name). `target_user_id` is also available as an audit filter and in the CSV
+  export. ([#295](https://github.com/wingfold-ai/bundlemcp/pull/295))
+
 ## [0.4.10] - 2026-12-16
 
 ### Added
