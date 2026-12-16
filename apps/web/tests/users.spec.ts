@@ -178,6 +178,8 @@ test(testTitle("E2E-52"), async ({ page, steps }) => {
       await source.selectOption(STAFF_IDP);
       await expect(range).toHaveText("1–20 of 20");
       await page.getByTestId("users-clear-filters").click();
+      // the next change is computed from the URL, so it must not start before the clear lands
+      await expect(range).toHaveText("1–50 of 120");
     }),
     when("the admin lists the newest first", { req: "UI-17" }, async () => {
       await page.getByTestId("users-sort").selectOption("-created");
