@@ -18,9 +18,9 @@
 #   CMD          ["mcp-proxy", "--", "deploy/glama/entrypoint.sh"]
 # The environment schema and the placeholder parameters stay empty.
 
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09 AS uv
 
-FROM python:3.15.2-slim-trixie@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5 AS builder
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS builder
 COPY --from=uv /uv /uvx /usr/local/bin/
 ENV UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -34,7 +34,7 @@ RUN uv sync --locked --no-dev --all-packages --no-editable
 COPY deploy/glama/bridge/pyproject.toml deploy/glama/bridge/uv.lock /bridge/
 RUN UV_PROJECT_ENVIRONMENT=/opt/bridge uv sync --locked --no-dev --project /bridge
 
-FROM python:3.15.2-slim-trixie@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 # Debian pins each package within a release, so the trixie base already fixes the versions
 # hadolint ignore=DL3008
 RUN apt-get update \
