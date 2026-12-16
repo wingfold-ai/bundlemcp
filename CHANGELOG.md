@@ -10,29 +10,27 @@ protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) say
 
 ### Added
 
-- Search, filter and page through users on the admin Users page. A search box (email, display name, user id or OIDC
-  subject) and filters for login source, role, status, connected client and sign-up days sit above a pager showing, for
-  example, "51–100 of 120". ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
-- The Users page keeps its search, filters, order and page in the URL, so a reload or a shared link opens the same view.
-  A page beyond the last shows the last page, and actions such as deactivating a user keep the view.
+- The admin UI's Users page has a search box and filters for login source, role, status, connected client and sign-up
+  days, plus an oldest/newest order and a Clear filters button. The search, filters, order and page are kept in the URL,
+  so a reload or a shared link opens the same view. ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
+- The Users page pages through all users, 50 at a time, with first, previous, next and last controls and a "51–100 of
+  120" range. Before, it showed only the 100 oldest users and the newer ones were never listed.
   ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
-- `GET /api/v1/users` accepts `q`, `issuer`, `is_admin`, `is_active`, `has_consents`, `created_from`, `created_to` and
-  `sort` (`created` or `-created`). Without parameters it answers as before, and malformed values get a 422.
+- The Users page shows each user's login source and sign-up date.
   ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
-- `GET /api/v1/users:issuers` lists each identity provider issuer with its number of users, for the login-source filter.
+- `GET /api/v1/users` accepts `q` (part of an email or display name ignoring case, or an exact user id or OIDC subject),
+  `issuer`, `is_admin`, `is_active`, `has_consents`, `created_from`, `created_to` and `sort` (`created` or `-created`).
+  Malformed values are rejected with a 422, and without parameters the list is the same as before.
   ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
-- Each user in the API and on the Users page now shows its login source (`issuer`, `subject`) and sign-up time
-  (`created_at`). ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
+- `GET /api/v1/users:issuers` lists each identity provider issuer with its number of users.
+  ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
+- Each user in the management API now carries `issuer`, `subject` and `created_at`.
+  ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
 
 ### Changed
 
-- The Users page lists users 50 at a time and offers newest-first ordering, instead of showing only the 100 oldest users
-  with no way to see the rest. ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
-
-### Fixed
-
-- Users beyond the oldest 100 are no longer missing from the Users page, so their consents can be reviewed and they can
-  be deactivated or activated. ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
+- A page number beyond the last page on the Users page shows the last page. Deactivating, activating or revoking a
+  consent keeps the current search, filters and page. ([#292](https://github.com/wingfold-ai/bundlemcp/pull/292))
 
 ## [0.4.9] - 2026-12-16
 
