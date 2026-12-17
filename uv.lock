@@ -177,7 +177,7 @@ wheels = [
 
 [[package]]
 name = "bundlemcp"
-version = "0.4.12"
+version = "0.4.13"
 source = { editable = "packages/bundlemcp" }
 dependencies = [
     { name = "alembic" },
@@ -241,7 +241,7 @@ provides-extras = ["otel"]
 
 [[package]]
 name = "bundlemcp-workspace"
-version = "0.4.12"
+version = "0.4.13"
 source = { virtual = "." }
 
 [package.dev-dependencies]
