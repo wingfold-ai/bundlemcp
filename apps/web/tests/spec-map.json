@@ -543,6 +543,17 @@
         "AUTH-41"
       ],
       "new": true
+    },
+    {
+      "id": "E2E-54",
+      "testFile": "curation.spec.ts",
+      "slug": "curation-approve-all-changed-tools",
+      "title": "Approve all on a server's page lists its changed tools with breaking ones marked, cancels without approving and approves exactly that list",
+      "requirements": [
+        "UI-19",
+        "UPS-50"
+      ],
+      "new": true
     }
   ]
 }

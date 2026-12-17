@@ -929,6 +929,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/upstreams/{name}/tools:acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Tools
+         * @description Approve several changed tools of this server at the versions the caller reviewed,
+         *     all or none: 404 names a tool the server does not have, 409 one that changed again.
+         *     Returns the tools approved. There is deliberately no approval across servers.
+         */
+        post: operations["acknowledge_tools_api_v1_upstreams__name__tools_acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/upstreams/{name}/upstream-oauth": {
         parameters: {
             query?: never;
@@ -3831,6 +3853,17 @@ export interface components {
             url: string;
         };
         /**
+         * ToolAcknowledgeAll
+         * @description Changed tools of one server to approve together: all of them, or none.
+         */
+        ToolAcknowledgeAll: {
+            /**
+             * Tools
+             * @description The tools to approve, each at the version the caller reviewed. If any of them does not exist or has changed again since, nothing is approved
+             */
+            tools: components["schemas"]["ToolVersionRef"][];
+        };
+        /**
          * ToolApprovalPolicy
          * @description What clients are served while a tool has a change no admin has approved yet.
          * @enum {string}
@@ -4054,6 +4087,22 @@ export interface components {
             /**
              * Version
              * @description 1 for the first definition seen, then counting up
+             */
+            version: number;
+        };
+        /**
+         * ToolVersionRef
+         * @description One tool of the server, at the version of its definition the caller reviewed.
+         */
+        ToolVersionRef: {
+            /**
+             * Name
+             * @description The tool's name as the upstream lists it
+             */
+            name: string;
+            /**
+             * Version
+             * @description The version of the definition the caller reviewed and approves
              */
             version: number;
         };
@@ -6328,6 +6377,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ToolRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_tools_api_v1_upstreams__name__tools_acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToolAcknowledgeAll"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolRead"][];
                 };
             };
             /** @description Validation Error */

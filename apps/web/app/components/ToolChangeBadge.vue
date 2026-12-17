@@ -19,21 +19,12 @@ const props = defineProps<{
   awaitingApproval?: boolean;
 }>();
 
-const CHANGE_LABEL: Record<ToolChangeKind, string> = {
-  text: "text",
-  schema_additive: "schema added to",
-  schema_breaking: "schema breaking",
-  removed: "removed",
-  reappeared: "reappeared",
-  added: "new tool",
-};
-
 const api = useApi();
 const open = ref(false);
 const versions = ref<ToolVersionRead[]>([]);
 const loadError = ref("");
 
-const summary = computed(() => props.pendingChanges.map((k) => CHANGE_LABEL[k]).join(", "));
+const summary = computed(() => toolChangeSummary(props.pendingChanges));
 const breaking = computed(() => props.pendingChanges.includes("schema_breaking"));
 
 watch(open, async (isOpen) => {

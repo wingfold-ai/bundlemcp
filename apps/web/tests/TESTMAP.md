@@ -56,6 +56,7 @@ Playwright test title, the recording filename, and this table.
 | E2E-51 | A server that requires approval withholds a changed tool until it is approved, and a tool can be deactivated **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-16, UPS-46, UPS-47, UPS-48 | `E2E-51__admin-ui__curation-require-approval-and-deactivate.webm` |
 | E2E-52 | The users page searches, filters and pages through many users, and keeps its view in the URL **(new)** | `tests/users.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-17, MGMT-24, AUTH-20 | `E2E-52__admin-ui__users-search-filter-page.webm` |
 | E2E-53 | Deleting a user asks first, explains it does not keep them out, and a deleted user who signs in again is a new user **(new)** | `tests/users.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-18, AUTH-41 | `E2E-53__admin-ui__users-delete.webm` |
+| E2E-54 | Approve all on a server's page lists its changed tools with breaking ones marked, cancels without approving and approves exactly that list **(new)** | `tests/curation.spec.ts` | [`admin-ui`](../../../openspec/specs/admin-ui/spec.md) | UI-19, UPS-50 | `E2E-54__admin-ui__curation-approve-all-changed-tools.webm` |
 
 ## Requirements referenced
 
@@ -128,3 +129,5 @@ Playwright test title, the recording filename, and this table.
 | MGMT-24 | `management` | GET /api/v1/users SHALL accept these optional query parameters, every one given narrowing the result further: q, which matches a user whose email or display … |
 | UI-18 | `admin-ui` | Each row of the Users page SHALL offer Delete (AUTH-41) beside Deactivate or Reactivate, except on the signed-in admin's own row. Delete SHALL ask for confir… |
 | AUTH-41 | `auth` | An admin or a full-access service key SHALL be able to delete a user. Deleting SHALL first revoke everything deactivation revokes (AUTH-20): browser sessions… |
+| UI-19 | `admin-ui` | While a server has tools marked changed, the Tools card on its detail page SHALL offer Approve all with the number of changed tools. It SHALL open a confirma… |
+| UPS-50 | `upstreams` | An admin or a key with upstreams:write access SHALL be able to approve several changed tools of one server in one request (POST /api/v1/upstreams/{name}/tool… |

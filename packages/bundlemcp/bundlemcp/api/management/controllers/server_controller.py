@@ -25,6 +25,7 @@ from bundlemcp.application.schemas import (
     ServerJsonImport,
     ServerRead,
     ServerUpsert,
+    ToolAcknowledgeAll,
     ToolRead,
     ToolVersionRead,
     UpstreamOAuthClientRead,
@@ -100,6 +101,19 @@ class ServerController(ManagementController):
     ) -> list[ToolVersionRead]:
         """Every kept definition of the tool, newest first: up to the newest 50."""
         return await service.versions(name, tool)
+
+    @route.post("/{name}/tools:acknowledge", access=ApiKeyScope.UPSTREAMS_WRITE)
+    async def acknowledge_tools(
+        self,
+        name: str,
+        body: ToolAcknowledgeAll,
+        service: ToolHistoryServiceProvider,
+        principal: PrincipalProvider,
+    ) -> list[ToolRead]:
+        """Approve several changed tools of this server at the versions the caller reviewed,
+        all or none: 404 names a tool the server does not have, 409 one that changed again.
+        Returns the tools approved. There is deliberately no approval across servers."""
+        return await service.acknowledge_all(name, body.tools, principal=principal)
 
     @route.post("/{name}/tools/{tool}:acknowledge", access=ApiKeyScope.UPSTREAMS_WRITE)
     async def acknowledge_tool(

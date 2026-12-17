@@ -1,8 +1,8 @@
 import uuid
 
 from bundlemcp.application.contracts.persistence.unit_of_work import UnitOfWork
-from bundlemcp.application.errors import NotFoundError
-from bundlemcp.application.schemas import Page, ToolRead, ToolVersionRead
+from bundlemcp.application.errors import ConflictError, NotFoundError
+from bundlemcp.application.schemas import Page, ToolRead, ToolVersionRead, ToolVersionRef
 from bundlemcp.application.serving.bundle_invalidation import invalidate_server_bundles
 from bundlemcp.domain.access.principal import Principal
 from bundlemcp.domain.audit.audit_record import AuditRecord
@@ -35,10 +35,46 @@ class ToolHistoryService:
     ) -> ToolRead:
         """Record the tool's current definition as reviewed, against the acting caller."""
         server, tool = await self._tool(server_name, tool_name)
-        awaiting = ToolServing.of(server, tool, self._serving) == ToolServing.AWAITING_APPROVAL
-        tool.acknowledge()
+        awaiting = self._approve(server, tool, principal)
         if awaiting:
             await invalidate_server_bundles(self._uow, server.id)
+        await self._uow.commit()
+        return ToolRead.of(tool, server, self._serving)
+
+    async def acknowledge_all(
+        self, server_name: str, tools: list[ToolVersionRef], *, principal: Principal
+    ) -> list[ToolRead]:
+        """Approve the named tools of one server at the versions the caller reviewed.
+
+        All or nothing: a tool the server does not have, or one whose definition changed
+        again since the caller saw it, refuses the whole request. A named tool no longer
+        marked changed at that version is left as it is. Returns the tools approved.
+        """
+        server = await self._uow.servers.by_name(server_name)
+        if server is None:
+            raise NotFoundError("server not found")
+        found: list[Tool] = []
+        for ref in tools:
+            tool = await self._uow.tools.named(server.id, ref.name)
+            if tool is None:
+                raise NotFoundError(f"tool not found: {ref.name}")
+            if tool.version != ref.version:
+                raise ConflictError(
+                    f"tool {ref.name} changed again: version {ref.version} was reviewed, the "
+                    f"current one is {tool.version}; nothing was approved"
+                )
+            found.append(tool)
+        approved = [tool for tool in found if tool.is_changed]
+        awaiting = [self._approve(server, tool, principal) for tool in approved]
+        if any(awaiting):
+            await invalidate_server_bundles(self._uow, server.id)
+        await self._uow.commit()
+        return [ToolRead.of(tool, server, self._serving) for tool in approved]
+
+    def _approve(self, server: McpServer, tool: Tool, principal: Principal) -> bool:
+        """Acknowledge the tool and stage its audit record; True when it was awaiting approval."""
+        awaiting = ToolServing.of(server, tool, self._serving) == ToolServing.AWAITING_APPROVAL
+        tool.acknowledge()
         self._uow.tools.add(tool)
         self._uow.audit_records.add(
             AuditRecord.management_event(
@@ -48,8 +84,7 @@ class ToolHistoryService:
                 auth_method=None,
             ).model_copy(update={"server_name": server.name, "tool_name": tool.name})
         )
-        await self._uow.commit()
-        return ToolRead.of(tool, server, self._serving)
+        return awaiting
 
     async def changed(self, *, offset: int, limit: int) -> Page[ToolRead]:
         """The tools with an unacknowledged change, across every server, oldest change first."""
