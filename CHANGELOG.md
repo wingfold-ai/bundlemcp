@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/). A release that c
 alone whether a release changes the contract their hook implements; an entry that does not mention it leaves the
 protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) says how a release happens.
 
+## [0.4.12] - 2026-12-17
+
+### Security
+
+- Update `vite` in the admin app (to 8.4.4) and in the docs site build (to 6.4.6) to close the critical advisory
+  GHSA-p4f5-76q4-ffq7. ([#303](https://github.com/wingfold-ai/bundlemcp/pull/303))
+
 ## [0.4.11] - 2026-12-16
 
 ### Added
