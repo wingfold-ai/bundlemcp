@@ -4475,6 +4475,26 @@
         "title": "ServerUpsert",
         "type": "object"
       },
+      "ToolAcknowledgeAll": {
+        "description": "Changed tools of one server to approve together: all of them, or none.",
+        "properties": {
+          "tools": {
+            "description": "The tools to approve, each at the version the caller reviewed. If any of them does not exist or has changed again since, nothing is approved",
+            "items": {
+              "$ref": "#/components/schemas/ToolVersionRef"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tools"
+        ],
+        "title": "ToolAcknowledgeAll",
+        "type": "object"
+      },
       "ToolApprovalPolicy": {
         "description": "What clients are served while a tool has a change no admin has approved yet.",
         "enum": [
@@ -4869,6 +4889,29 @@
           "first_seen_at"
         ],
         "title": "ToolVersionRead",
+        "type": "object"
+      },
+      "ToolVersionRef": {
+        "description": "One tool of the server, at the version of its definition the caller reviewed.",
+        "properties": {
+          "name": {
+            "description": "The tool's name as the upstream lists it",
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "description": "The version of the definition the caller reviewed and approves",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "title": "ToolVersionRef",
         "type": "object"
       },
       "UpstreamConnectionStatus": {
@@ -5270,7 +5313,7 @@
   },
   "info": {
     "title": "bundlemcp",
-    "version": "0.4.12"
+    "version": "0.4.13"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -8914,6 +8957,64 @@
           }
         },
         "summary": "Deactivate Tool",
+        "tags": [
+          "upstreams"
+        ],
+        "x-bundlemcp-access": "upstreams:write"
+      }
+    },
+    "/api/v1/upstreams/{name}/tools:acknowledge": {
+      "post": {
+        "description": "Approve several changed tools of this server at the versions the caller reviewed,\nall or none: 404 names a tool the server does not have, 409 one that changed again.\nReturns the tools approved. There is deliberately no approval across servers.",
+        "operationId": "acknowledge_tools_api_v1_upstreams__name__tools_acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolAcknowledgeAll"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ToolRead"
+                  },
+                  "title": "Response Acknowledge Tools Api V1 Upstreams  Name  Tools Acknowledge Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Tools",
         "tags": [
           "upstreams"
         ],

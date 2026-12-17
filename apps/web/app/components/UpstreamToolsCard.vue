@@ -102,6 +102,7 @@ defineExpose({ refresh });
         @click="refreshAndPrune"
         >Refresh &amp; prune</UButton
       >
+      <ApproveChangedTools :server-name="serverName" :tools="tools" />
       <span v-if="refreshResult" class="text-sm text-muted" data-testid="refresh-result">{{
         refreshResult
       }}</span>

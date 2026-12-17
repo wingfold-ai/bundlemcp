@@ -356,10 +356,18 @@ and clears the badge for every bundle; it needs the `upstreams:write` access. In
 action. The servers list counts each server's changed tools, and a bundle's
 curation table carries the same badge.
 
+When a server changes many tools at once, **Approve all** on its **Tools** card approves them together. Its
+confirmation lists every changed tool with its kinds of change, breaking ones marked, and approves exactly that list:
+each tool at the version shown. If one of them changed again in the meantime, nothing is approved and the list is
+shown again as it is now. Each tool still gets its own `tool.acknowledged` audit record. There is deliberately no
+approval across servers, in the app or the API: one server's changes arrive together and are judged together, while
+one click for every server would turn the review into a formality.
+
 | Route | Access | |
 |---|---|---|
 | `GET /api/v1/upstreams/{name}/tools/{tool}/versions` | `read` | The kept versions of one tool, newest first, each with the kinds of change it brought. |
 | `POST /api/v1/upstreams/{name}/tools/{tool}:acknowledge` | `upstreams:write` | Mark the current version as reviewed; answers the tool. |
+| `POST /api/v1/upstreams/{name}/tools:acknowledge` | `upstreams:write` | Approve several tools of this server, each named with the version reviewed, all or none: 404 names a tool the server does not have, 409 one that changed again. Answers the tools approved. |
 | `GET /api/v1/changed-tools` | `read` | Every tool with an unacknowledged change, across servers, oldest change first. |
 
 Every change also writes an [audit record](/manage/audit) of kind `tool_change` and logs `discovery.tool_changed`, so a

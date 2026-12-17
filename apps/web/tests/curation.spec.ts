@@ -419,3 +419,87 @@ test(testTitle("E2E-51"), async ({ page, steps }) => {
     await api.dispose();
   }
 });
+
+// The same loopback as E2E-50, with two tools changed. A breaking change cannot be made
+// through an override, so the page's tool listing marks one tool breaking on its way in.
+test(testTitle("E2E-54"), async ({ page, steps }) => {
+  const inner = "e2e-inner-approve-all";
+  const outer = "e2e-outer-approve-all";
+  const api = await adminApi();
+  try {
+    await api.put(`bundles/${inner}`, { data: { name: inner, description: "e2e" } });
+    await api.put(`bundles/${inner}/upstreams/echo`, { data: { enabled: true } });
+    await api.put(`endpoints/${inner}`, {
+      data: { name: inner, bundle_name: inner, auth_modes: ["none"], allow_unauthenticated: true },
+    });
+    await api.put(`upstreams/${outer}`, {
+      data: { name: outer, url: `http://gateway:8000/${inner}/mcp` },
+    });
+    await api.post(`upstreams/${outer}:refresh-tools`);
+    await page.route(`**/api/v1/upstreams/${outer}/tools?*`, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const tool of body.items) {
+        if (tool.name === "echo__reverse" && tool.changed) {
+          tool.pending_changes = [...tool.pending_changes, "schema_breaking"];
+        }
+      }
+      await route.fulfill({ response, json: body });
+    });
+
+    await steps.play([
+      then("a server without changed tools offers no Approve all", { req: "UI-19" }, async () => {
+        await page.goto(`/upstreams/${outer}`);
+        await expect(page.getByTestId("tools-table")).toBeVisible();
+        await expect(page.getByTestId("approve-all-tools")).toHaveCount(0);
+      }),
+      given("the upstream changes two tools, one of them breaking", { req: "UPS-50" }, async () => {
+        const innerTools: Tool[] = await (await api.get(`bundles/${inner}/tools`)).json();
+        for (const name of ["shout", "reverse"]) {
+          const id = innerTools.find((t) => t.name === name)!.tool_id;
+          await api.put(`bundles/${inner}/tools/${id}`, {
+            data: { enabled: true, override_description: `Changed ${name}.` },
+          });
+        }
+        const refreshed = await api.post(`upstreams/${outer}:refresh-tools`);
+        expect((await refreshed.json()).changed).toBe(2);
+      }),
+      when("the admin opens Approve all and cancels", { req: "UI-19" }, async () => {
+        await page.goto(`/upstreams/${outer}`);
+        await page.getByTestId("approve-all-tools").click();
+        await expect(page.getByTestId("approve-all-dialog")).toBeVisible();
+        await page.getByTestId("approve-all-cancel").click();
+      }),
+      then("both tools are still changed", { req: "UI-19" }, async () => {
+        await expect(page.getByTestId("tool-changed-echo__shout")).toBeVisible();
+        await expect(page.getByTestId("tool-changed-echo__reverse")).toBeVisible();
+      }),
+      when("the admin opens Approve all again", { req: "UI-19" }, async () => {
+        await expect(page.getByTestId("approve-all-tools")).toHaveText("Approve all (2)");
+        await page.getByTestId("approve-all-tools").click();
+      }),
+      then("it lists both tools and marks the breaking one", { req: "UI-19" }, async () => {
+        await expect(page.getByTestId("approve-all-tool-echo__shout")).toContainText("text");
+        await expect(page.getByTestId("approve-all-tool-echo__reverse")).toContainText("text");
+        await expect(page.getByTestId("approve-all-breaking-echo__reverse")).toBeVisible();
+        await expect(page.getByTestId("approve-all-breaking-echo__shout")).toHaveCount(0);
+      }),
+      when("the admin confirms", { req: "UPS-50" }, async () => {
+        await page.getByTestId("approve-all-confirm").click();
+      }),
+      then("no tool is marked changed and Approve all is gone", { req: "UI-19" }, async () => {
+        await expect(page.getByTestId("approve-all-dialog")).toHaveCount(0);
+        await expect(page.getByTestId("tool-changed-echo__shout")).toHaveCount(0);
+        await expect(page.getByTestId("tool-changed-echo__reverse")).toHaveCount(0);
+        await expect(page.getByTestId("approve-all-tools")).toHaveCount(0);
+        const changed = (await (await api.get("changed-tools")).json()).items;
+        expect(changed.filter((t: { server_name: string }) => t.server_name === outer)).toEqual([]);
+      }),
+    ]);
+  } finally {
+    await api.delete(`upstreams/${outer}`);
+    await api.delete(`endpoints/${inner}`);
+    await api.delete(`bundles/${inner}`);
+    await api.dispose();
+  }
+});
