@@ -16,10 +16,10 @@
   },
   "overrides": {
     "vitepress": {
-      "vite": "^6.4.3"
+      "vite": "^6.4.6"
     },
     "vite-plugin-singlefile": {
-      "vite": "^6.4.3"
+      "vite": "^6.4.6"
     },
     "bundle-require": {
       "esbuild": "^0.28.1"
