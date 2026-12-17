@@ -8,20 +8,10 @@ protocol unchanged. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-release-happens) say
 
 ## [0.4.12] - 2026-12-17
 
-### Added
+### Security
 
-- Approve all changed tools of one server in a single request with `POST /api/v1/upstreams/{name}/tools:acknowledge`,
-  which needs `upstreams:write`. Each tool is named with the version you reviewed, and the request is all or nothing: an
-  unknown tool gives a 404 and a tool that changed again gives a 409, each naming the tool, and nothing is approved.
-  ([#302](https://github.com/wingfold-ai/bundlemcp/pull/302))
-- Each tool approved in bulk writes its own `tool.acknowledged` audit record, as approving one tool does. A named tool
-  that is no longer changed is skipped without a record, and clients of the server's bundles are told once to list tools
-  again if any approved tool was awaiting approval. ([#302](https://github.com/wingfold-ai/bundlemcp/pull/302))
-- The server page's **Tools** card shows *Approve all (n)* while the server has changed tools. Its confirmation lists
-  every tool with its kinds of change, marks breaking changes and tools not served until approved, and approves exactly
-  that list. ([#302](https://github.com/wingfold-ai/bundlemcp/pull/302))
-- If a tool changed again while the confirmation was open, the dialog shows the refusal message and reloads the list of
-  changed tools as it is now. ([#302](https://github.com/wingfold-ai/bundlemcp/pull/302))
+- Update `vite` in the admin app (to 8.4.4) and in the docs site build (to 6.4.6) to close the critical advisory
+  GHSA-p4f5-76q4-ffq7. ([#303](https://github.com/wingfold-ai/bundlemcp/pull/303))
 
 ## [0.4.11] - 2026-12-16
 
