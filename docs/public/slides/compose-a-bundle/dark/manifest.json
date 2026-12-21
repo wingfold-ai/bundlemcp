@@ -23,16 +23,16 @@
       "path": "/bundles",
       "volatile": [
         {
-          "x": 1043,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 123,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1043,
-          "y": 161,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 163,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Name the bundle",
@@ -41,6 +41,27 @@
         "y": 286,
         "w": 542,
         "h": 30
+      },
+      "typing": {
+        "text": "assistant-tools",
+        "box": {
+          "x": 266,
+          "y": 287,
+          "w": 540,
+          "h": 28
+        },
+        "font": {
+          "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "size": 14,
+          "weight": "400"
+        },
+        "color": "rgb(223, 223, 214)",
+        "background": "rgb(27, 27, 31)",
+        "padding": {
+          "left": 8,
+          "top": 4
+        },
+        "multiline": false
       }
     },
     {
@@ -49,16 +70,16 @@
       "path": "/bundles",
       "volatile": [
         {
-          "x": 1043,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 123,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1043,
-          "y": 161,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 163,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Describe who it is for",
@@ -67,6 +88,27 @@
         "y": 348,
         "w": 542,
         "h": 30
+      },
+      "typing": {
+        "text": "Tools for the support assistant",
+        "box": {
+          "x": 266,
+          "y": 349,
+          "w": 540,
+          "h": 28
+        },
+        "font": {
+          "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "size": 14,
+          "weight": "400"
+        },
+        "color": "rgb(223, 223, 214)",
+        "background": "rgb(27, 27, 31)",
+        "padding": {
+          "left": 8,
+          "top": 4
+        },
+        "multiline": false
       }
     },
     {
@@ -75,23 +117,23 @@
       "path": "/bundles",
       "volatile": [
         {
-          "x": 1043,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 123,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1043,
-          "y": 161,
-          "w": 113,
-          "h": 19
+          "x": 1037,
+          "y": 163,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Click Create",
       "target": {
         "x": 265,
         "y": 390,
-        "w": 57,
+        "w": 56,
         "h": 28
       }
     },
@@ -101,22 +143,22 @@
       "path": "/bundles",
       "volatile": [
         {
-          "x": 1055,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 123,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1055,
-          "y": 161,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 163,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1055,
-          "y": 201,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 203,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "The bundle is listed. It holds no tools yet.",
@@ -136,29 +178,29 @@
       "path": "/bundles",
       "volatile": [
         {
-          "x": 1055,
-          "y": 121,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 123,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1055,
-          "y": 161,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 163,
+          "w": 111,
+          "h": 16
         },
         {
-          "x": 1055,
-          "y": 201,
-          "w": 113,
-          "h": 19
+          "x": 1049,
+          "y": 203,
+          "w": 111,
+          "h": 16
         }
       ],
       "caption": "Open it",
       "target": {
         "x": 260,
         "y": 201,
-        "w": 117,
+        "w": 111,
         "h": 20
       }
     },
@@ -173,9 +215,9 @@
       "caption": "Choose an upstream server",
       "target": {
         "x": 265,
-        "y": 384,
+        "y": 386,
         "w": 320,
-        "h": 31
+        "h": 28
       }
     },
     {
@@ -186,7 +228,7 @@
       "target": {
         "x": 593,
         "y": 386,
-        "w": 94,
+        "w": 89,
         "h": 28
       }
     },
@@ -199,7 +241,7 @@
         {
           "label": "Members",
           "x": 265,
-          "y": 298,
+          "y": 300,
           "w": 942,
           "h": 79
         }
@@ -214,7 +256,7 @@
         {
           "label": "Tools",
           "x": 265,
-          "y": 510,
+          "y": 509,
           "w": 942,
           "h": 345
         }
