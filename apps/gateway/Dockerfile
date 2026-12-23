@@ -2,9 +2,9 @@
 #   docker build -f apps/gateway/Dockerfile .
 
 # uv as a stage of its own, so the image it comes from is a FROM line an update tool reads
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09 AS uv
 
-FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS builder
+FROM python:3.15.3-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS builder
 
 # The builder shares the runtime's base, so the .venv it builds runs there unchanged
 # (astral-sh/uv publishes no bookworm image for this Python). uv is pinned at or above
@@ -25,7 +25,7 @@ COPY packages/ packages/
 RUN uv sync --locked --no-dev --all-packages --no-editable \
     ${LIBRARY_EXTRAS:+--extra $LIBRARY_EXTRAS}
 
-FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
+FROM python:3.15.3-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 # names the build; a new value makes a new image from the cached layers, which is
 # how the integration suite rolls out "a newly built image"
 ARG BUNDLEMCP_BUILD=dev
