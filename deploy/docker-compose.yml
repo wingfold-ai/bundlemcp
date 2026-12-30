@@ -24,7 +24,7 @@
 
 services:
   postgres:
-    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     restart: unless-stopped
     environment:
       POSTGRES_USER: bundlemcp
@@ -41,7 +41,7 @@ services:
   # Valkey (BSD-3): the RESP-compatible store; redis-py (MIT) speaks to it
   # unchanged, so the connection URL keeps the standard redis:// scheme.
   valkey:
-    image: valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
@@ -54,7 +54,7 @@ services:
   # published on (a tunnel's URL is only known at start); a real realm names
   # <public url>/login/callback exactly (docs/self-hosting/identity-provider).
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     restart: unless-stopped
     command: ["start-dev", "--import-realm", "--http-port=8080"]
     environment:
@@ -222,14 +222,14 @@ services:
   # Cloudflare quick tunnel: no account, a random *.trycloudflare.com URL that
   # changes whenever this container restarts.
   tunnel:
-    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     profiles: [tunnel]
     restart: unless-stopped
     command: ["tunnel", "--no-autoupdate", "--url", "http://proxy:80"]
 
   # ngrok with a static domain (the free tier includes one): a stable URL across restarts.
   ngrok:
-    image: ngrok/ngrok:3.39.13-debian@sha256:ff3b5c3674432d14a786349908b7bdf28ee56c25662637afcbe7180d471993ef
+    image: ngrok/ngrok:3.39.17-debian@sha256:4df1fd68f6dfbcea2e43febba850269c308ae5cae6bc4f64486d17e818e39bb9
     profiles: [ngrok]
     restart: unless-stopped
     command: ["http", "--url=${NGROK_DOMAIN:-}", "http://proxy:80"]
